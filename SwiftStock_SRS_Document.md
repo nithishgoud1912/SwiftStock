@@ -2,7 +2,7 @@
 
 ## SwiftStock: AI-Based Predictive Inventory and Supply Chain Management System
 
-**Version:** 2.0 (AI-Enhanced)
+**Version:** 1.0
 **Date:** July 24, 2026
 **Author:** L. Nithish Kumar Goud
 **Document Standard:** IEEE Std 830-1998
@@ -11,31 +11,31 @@
 
 ## Table of Contents
 
-1. [Introduction](#1-introduction)
-   - 1.1 [Purpose](#11-purpose)
-   - 1.2 [Scope](#12-scope)
-   - 1.3 [Definitions, Acronyms, and Abbreviations](#13-definitions-acronyms-and-abbreviations)
-   - 1.4 [References](#14-references)
-   - 1.5 [Overview](#15-overview)
-2. [General Description](#2-general-description)
-   - 2.1 [Product Perspective](#21-product-perspective)
-   - 2.2 [Product Functions](#22-product-functions)
-   - 2.3 [User Characteristics](#23-user-characteristics)
-   - 2.4 [General Constraints](#24-general-constraints)
-   - 2.5 [Assumptions and Dependencies](#25-assumptions-and-dependencies)
-3. [Specific Requirements](#3-specific-requirements)
-   - 3.1 [Functional Requirements](#31-functional-requirements)
-   - 3.2 [External Interface Requirements](#32-external-interface-requirements)
-   - 3.3 [Performance Requirements](#33-performance-requirements)
-   - 3.4 [Design Constraints](#34-design-constraints)
-   - 3.5 [Attributes / Non-Functional Requirements](#35-attributes--non-functional-requirements)
-   - 3.6 [Other Requirements](#36-other-requirements)
-4. [Appendices](#4-appendices)
-   - A. [Server Action & API Endpoint Specifications](#appendix-a-server-action--api-endpoint-specifications)
-   - B. [Database Entity Representation (Prisma Schema)](#appendix-b-database-entity-representation-prisma-schema)
-   - C. [System Use Case Workflows](#appendix-c-system-use-case-workflows)
-   - D. [Project Directory Structure](#appendix-d-project-directory-structure)
-5. [Index](#5-index)
+1. [Introduction]
+  - 1.1 [Purpose]
+  - 1.2 [Scope]
+  - 1.3 [Definitions, Acronyms, and Abbreviations]
+  - 1.4 [References]
+  - 1.5 [Overview]
+2. [General Description]
+  - 2.1 [Product Perspective]
+  - 2.2 [Product Functions]
+  - 2.3 [User Characteristics]
+  - 2.4 [General Constraints]
+  - 2.5 [Assumptions and Dependencies]
+3. [Specific Requirements]
+  - 3.1 [Functional Requirements]
+  - 3.2 [External Interface Requirements]
+  - 3.3 [Performance Requirements]
+  - 3.4 [Design Constraints]
+  - 3.5 [Attributes / Non-Functional Requirements]
+  - 3.6 [Other Requirements]
+4. [Appendices]
+  - A. [Server Action & API Endpoint Specifications]
+  - B. [Database Entity Representation (Prisma Schema)]
+  - C. [System Use Case Workflows]
+  - D. [Project Directory Structure]
+5. [Index]
 
 ---
 
@@ -102,7 +102,7 @@ The objective is to provide a seamless, near-zero-latency interface using Next.j
 | **Zod** | A TypeScript-first schema declaration and validation library used for server-side input validation across all server actions. |
 | **Zustand** | A small, fast, and scalable state management library for React, used to manage client-side UI state (modals, selections). |
 
-**v2.0 AI-Enhanced Additions:**
+
 
 | Term | Definition |
 |---|---|
@@ -160,45 +160,66 @@ SwiftStock is an independent, self-contained, multi-tenant SaaS web application 
 
 **File Upload Tier:** **UploadThing** handles authenticated file uploads for product images and organization logos, with server-side middleware enforcing authentication and file size limits (4MB max per image).
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                  PRESENTATION TIER (CLIENT)                  │
-│  React 19 + Next.js 16 App Router + Tailwind CSS v4          │
-│  Zustand (UI State) + TanStack Query (Server State Cache)    │
-│  react-hot-toast (Notifications) + Recharts (Analytics)      │
-│  Lucide React (Icons) + Geist Font (Typography)              │
-└─────────────────────────┬────────────────────────────────────┘
-                          │ Server Actions (Direct RPC)
-                          │ API Routes (REST for Integrations)
-┌─────────────────────────▼────────────────────────────────────┐
-│                LOGIC & AI TIER (SERVER)                      │
-│  Next.js Server Actions ("use server") — Data Mutations      │
-│  Next.js API Routes — Webhooks, Subscriptions, Cron, Upload  │
-│  Cron Jobs — Triggers AI Demand Forecasting                  │
-│  LLM Integration — Processes history & outputs predictions   │
-│  Zod (Input Validation) + Upstash Redis (Rate Limiting)      │
-│  unstable_cache + revalidateTag/Path (ISR Caching)           │
-└─────────────────────────┬────────────────────────────────────┘
-                          │ Prisma ORM (Type-Safe Queries)
-┌─────────────────────────▼────────────────────────────────────┐
-│                   DATA TIER (DATABASE)                       │
-│  PostgreSQL (Relational, ACID-compliant)                     │
-│  Tables: User, Organization, OrganizationMember, Product,    │
-│          Category, StockTransaction, InventoryAdjustment,    │
-│          AuditLog, LowStockAlert, Barcode, WebhookConfig,    │
-│          EmailNotification, Supplier, PurchaseOrder,         │
-│          AIPredictionLog                                     │
-└──────────────────────────────────────────────────────────────┘
-     │              │              │              │
-┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐
-│ AUTH     │  │ EMAIL    │  │ PAYMENT  │  │ AI TIER  │
-│ Clerk    │  │ Resend   │  │ Razorpay │  │ OpenAI / │
-│ (Auth +  │  │ (Alerts  │  │ (Billing │  │ Groq API │
-│  Org +   │  │  + PO    │  │  + Sub   │  │ (Demand  │
-│  Hooks)  │  │  Emails) │  │  Hooks)  │  │  Forecast│
-└──────────┘  └──────────┘  └──────────┘  │  + PO    │
-                                          │  Drafts) │
-                                          └──────────┘
+```mermaid
+flowchart TD
+  %% Styling
+  classDef client fill:#3b82f6,stroke:#2563eb,stroke-width:2px,color:#fff,rx:8px,ry:8px;
+  classDef server fill:#10b981,stroke:#059669,stroke-width:2px,color:#fff,rx:8px,ry:8px;
+  classDef database fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#fff,rx:8px,ry:8px;
+  classDef external fill:#6366f1,stroke:#4f46e5,stroke-width:2px,color:#fff,rx:8px,ry:8px;
+  classDef ai fill:#8b5cf6,stroke:#7c3aed,stroke-width:2px,color:#fff,rx:8px,ry:8px;
+
+  %% Nodes
+  subgraph Client [Presentation Tier - Next.js 15 Client]
+    UI[React 19 UI & Tailwind CSS]
+    State[Zustand & TanStack Query]
+  end
+  class Client,UI,State client;
+
+  subgraph Server [Logic Tier - Next.js 15 Server]
+    SA[Server Actions & RPC]
+    API[API Routes & Webhooks]
+    Cron[Cron Jobs / Scheduler]
+    Zod[Zod Validation & Upstash Ratelimit]
+  end
+  class Server,SA,API,Cron,Zod server;
+
+  subgraph DB [Data Tier - PostgreSQL]
+    Prisma[Prisma ORM]
+    Tables[(Core Tables: Product, Supplier, PO, AI Logs)]
+  end
+  class DB,Prisma,Tables database;
+
+  subgraph External [External Integrations]
+    Auth[Clerk Auth & Webhooks]
+    Email[Resend API]
+    Billing[Razorpay]
+  end
+  class External,Auth,Email,Billing external;
+
+  subgraph AITier [AI Intelligence Subsystem]
+    LLM[Groq / Llama 3]
+    Logic[Demand Forecasting & PO Drafter]
+  end
+  class AITier,LLM,Logic ai;
+
+  %% Edges
+  UI <--> |React Hooks| State
+  State <--> |Server Actions & API Fetch| SA
+  SA <--> Zod
+  Zod <--> |Type-Safe Queries| Prisma
+  Prisma <--> Tables
+
+  %% Integration Edges
+  Auth --> |User Data & RBAC| SA
+  API --> |Emails| Email
+  API --> |Payments| Billing
+
+  %% AI Edges
+  Cron --> |Triggers Daily| Logic
+  Logic <--> |Prompt Execution| LLM
+  Logic --> |Updates DB & Drafts POs| Prisma
+  LLM -.-> |JSON Mode Output| Logic
 ```
 
 ### 2.2 Product Functions
@@ -235,11 +256,11 @@ The system automates and secures the following core workflows:
 
 15. **Organization Profile Management:** Update organization details (address, city, contact, logo, currency). Logo upload via UploadThing. Member synchronization from Clerk to local database.
 
-16. **AI Demand Forecasting (v2.0):** A daily cron job feeds 30-day transaction history into an LLM (OpenAI/Groq). The AI calculates a `dynamicThreshold` for items experiencing high sales velocity, replacing static low-stock thresholds with intelligent, adaptive ones. All predictions are logged with reasoning in the `AIPredictionLog` table.
+16. **AI Demand Forecasting:** A daily cron job feeds 30-day transaction history into an LLM (OpenAI/Groq). The AI calculates a `dynamicThreshold` for items experiencing high sales velocity, replacing static low-stock thresholds with intelligent, adaptive ones. All predictions are logged with reasoning in the `AIPredictionLog` table.
 
-17. **Autonomous Procurement (v2.0):** When stock dips below the AI's `dynamicThreshold`, the system automatically drafts a `PurchaseOrder` in the database and uses the LLM to generate a context-aware email body. The system then uses Resend to email the linked `Supplier` upon admin approval.
+17. **Autonomous Procurement:** When stock dips below the AI's `dynamicThreshold`, the system automatically drafts a `PurchaseOrder` in the database and uses the LLM to generate a context-aware email body. The system then uses Resend to email the linked `Supplier` upon admin approval.
 
-18. **Supplier Management (v2.0):** Full CRUD operations for supplier profiles within an organization. Each supplier has name, email, phone, and can be linked to multiple products for automated procurement workflows.
+18. **Supplier Management:** Full CRUD operations for supplier profiles within an organization. Each supplier has name, email, phone, and can be linked to multiple products for automated procurement workflows.
 
 ### 2.3 User Characteristics
 
@@ -247,17 +268,17 @@ The system implements a **Clerk-managed RBAC model** with role enforcement at th
 
 **Administrator (org:admin)**
 - **Characteristics:** High technical literacy. Responsible for full governance of the organization's inventory and supply chain.
-- **Permissions:** Full CRUD on products. Can adjust stock directly (no approval required). Can approve or reject pending stock adjustments from members. Can create/edit/delete categories. Can manage webhooks (create, toggle, delete). Can manage barcodes. Can update organization profile. Can view audit logs. Can manage billing/subscription. Can delete products (single and bulk). Can edit product details including low-stock thresholds. **v2.0:** Can manage suppliers (CRUD). Can approve AI-generated purchase orders. Can configure AI sensitivity. Can trigger manual AI forecasts for specific products.
+- **Permissions:** Full CRUD on products. Can adjust stock directly (no approval required). Can approve or reject pending stock adjustments from members. Can create/edit/delete categories. Can manage webhooks (create, toggle, delete). Can manage barcodes. Can update organization profile. Can view audit logs. Can manage billing/subscription. Can delete products (single and bulk). Can edit product details including low-stock thresholds. Can manage suppliers (CRUD). Can approve AI-generated purchase orders. Can configure AI sensitivity. Can trigger manual AI forecasts for specific products.
 
 **Member (default)**
 - **Characteristics:** General contributor. Focused on day-to-day stock operations.
-- **Permissions:** Can view the dashboard, inventory, transactions, and audit logs. Can initiate stock adjustments — these are routed through the **approval workflow** (creating PENDING `InventoryAdjustment` records) rather than directly modifying stock. Cannot create/edit/delete products. Cannot manage webhooks, barcodes, or organization settings. Cannot approve/reject adjustments. **v2.0:** Can view purchase orders and supplier list (read-only). Cannot approve POs or manage suppliers.
+- **Permissions:** Can view the dashboard, inventory, transactions, and audit logs. Can initiate stock adjustments — these are routed through the **approval workflow** (creating PENDING `InventoryAdjustment` records) rather than directly modifying stock. Cannot create/edit/delete products. Cannot manage webhooks, barcodes, or organization settings. Cannot approve/reject adjustments. Can view purchase orders and supplier list (read-only). Cannot approve POs or manage suppliers.
 
 **Personal Workspace User (no active organization)**
 - **Characteristics:** Individual user operating without a team.
-- **Permissions:** Full admin-equivalent access within their automatically provisioned "Personal Workspace." No approval workflow — all stock adjustments apply immediately. Subject to Free tier limits unless upgraded to PRO. **v2.0:** Full access to AI features, supplier management, and procurement within personal workspace.
+- **Permissions:** Full admin-equivalent access within their automatically provisioned "Personal Workspace." No approval workflow — all stock adjustments apply immediately. Subject to Free tier limits unless upgraded to PRO. Full access to AI features, supplier management, and procurement within personal workspace.
 
-**System AI (Autonomous Actor) — v2.0**
+**System AI (Autonomous Actor)**
 - **Characteristics:** A background, non-human actor. Operates autonomously via scheduled cron jobs without user interaction.
 - **Actions:** Continuously monitors database thresholds via the `/api/cron/ai-forecast` endpoint. Queries the LLM API with 30-day transaction velocity data. Updates `Product.dynamicThreshold` values based on AI analysis. Triggers autonomous `PurchaseOrder` draft generation when thresholds are breached. Generates natural language email bodies for supplier communication. All AI actions are logged in the `AIPredictionLog` table for auditability.
 
@@ -277,9 +298,9 @@ The system implements a **Clerk-managed RBAC model** with role enforcement at th
 
 - **File Upload Constraints:** Product images and organization logos are limited to **4MB per file** via UploadThing middleware. Only image file types are accepted.
 
-- **AI/LLM API Dependency (v2.0):** The AI predictive engine depends on external LLM API availability (OpenAI or Groq). If the LLM API is unreachable during a cron job execution, the forecast silently fails with error logging — existing `dynamicThreshold` values are preserved unchanged. AI features are non-blocking and never prevent core inventory operations.
+- **AI/LLM API Dependency:** The AI predictive engine depends on external LLM API availability (OpenAI or Groq). If the LLM API is unreachable during a cron job execution, the forecast silently fails with error logging — existing `dynamicThreshold` values are preserved unchanged. AI features are non-blocking and never prevent core inventory operations.
 
-- **AI Structured Output Constraint (v2.0):** The LLM API must be invoked using strict JSON mode (e.g., OpenAI `response_format: { type: "json_object" }`) to ensure deterministic, safely parseable responses. Free-form text responses from the LLM are not accepted for threshold calculations.
+- **AI Structured Output Constraint:** The LLM API must be invoked using strict JSON mode (e.g., OpenAI `response_format: { type: "json_object" }`) to ensure deterministic, safely parseable responses. Free-form text responses from the LLM are not accepted for threshold calculations.
 
 ### 2.5 Assumptions and Dependencies
 
@@ -290,7 +311,7 @@ The system implements a **Clerk-managed RBAC model** with role enforcement at th
 - The PostgreSQL instance is properly provisioned with adequate storage, memory, and network connectivity.
 - Vercel (or equivalent hosting) is configured with cron job support for the `/api/cron/reset-usage` (daily at midnight UTC), `/api/cron/digest`, and `/api/cron/ai-forecast` endpoints.
 - Razorpay API keys and plan IDs are correctly configured for the production environment.
-- **v2.0:** An OpenAI or Groq API key is provisioned and configured in the environment (`OPENAI_API_KEY` or `GROQ_API_KEY`). The LLM model selection and prompt templates are managed in `src/lib/ai/`.
+- An OpenAI or Groq API key is provisioned and configured in the environment (`OPENAI_API_KEY` or `GROQ_API_KEY`). The LLM model selection and prompt templates are managed in `src/lib/ai/`.
 
 **Dependencies:**
 
@@ -338,7 +359,7 @@ The application relies on the following third-party NPM packages:
 | `groq-sdk` | `^0.x` | Groq SDK for high-speed LLM inference (alternative AI provider) |
 | `typescript` | `^5` | Static type checking for JavaScript |
 
-The deployment environment must support environment variables (`.env`) to securely store: `DATABASE_URL`, Clerk API keys and webhook secrets, Razorpay API keys and webhook secrets, Resend API key, UploadThing secret, Upstash Redis credentials, an optional `CRON_SECRET`, and **v2.0:** `OPENAI_API_KEY` (or `GROQ_API_KEY`) for LLM-powered AI features.
+The deployment environment must support environment variables (`.env`) to securely store: `DATABASE_URL`, Clerk API keys and webhook secrets, Razorpay API keys and webhook secrets, Resend API key, UploadThing secret, Upstash Redis credentials, an optional `CRON_SECRET`, and `OPENAI_API_KEY` (or `GROQ_API_KEY`) for LLM-powered AI features.
 
 ---
 
@@ -373,24 +394,24 @@ This section details the exact systemic behaviors based on user inputs.
 **FR-1.5: Organization Management (Webhook-Based)**
 - **Description:** The system shall synchronize Clerk organization lifecycle events to the local database.
 - **Processing:** The webhook endpoint handles three event types:
-  - `organization.created` / `organization.updated`: Upserts the `Organization` record with `id`, `name`, and `slug`.
-  - `organization.deleted`: Deletes the corresponding `Organization` record.
+ - `organization.created` / `organization.updated`: Upserts the `Organization` record with `id`, `name`, and `slug`.
+ - `organization.deleted`: Deletes the corresponding `Organization` record.
 - **Outputs:** Local `Organization` table synchronized with Clerk organization data.
 
 **FR-1.6: Membership Synchronization (Webhook-Based)**
 - **Description:** The system shall synchronize Clerk organization membership changes.
 - **Processing:** The webhook endpoint handles three membership event types:
-  - `organizationMembership.created`: Upserts the `User` record (ensuring foreign key integrity) then upserts the `OrganizationMember` record with `id`, `organizationId`, `userId`, and `role`.
-  - `organizationMembership.updated`: Updates the member's `role`.
-  - `organizationMembership.deleted`: Deletes the membership record.
+ - `organizationMembership.created`: Upserts the `User` record (ensuring foreign key integrity) then upserts the `OrganizationMember` record with `id`, `organizationId`, `userId`, and `role`.
+ - `organizationMembership.updated`: Updates the member's `role`.
+ - `organizationMembership.deleted`: Deletes the membership record.
 - **Outputs:** Local `OrganizationMember` table reflects Clerk's live membership state.
 
 **FR-1.7: Authorized Organization Resolution**
 - **Description:** The system shall derive the tenant context from the authenticated session, never from client parameters.
 - **Processing:** The `getAuthorizedOrgId()` helper function:
-  1. Extracts `userId` and `orgId` from the Clerk `auth()` call.
-  2. If `orgId` exists (user is in an active organization), uses that as the tenant ID after verifying the organization exists locally (auto-syncing from Clerk if not).
-  3. If `orgId` is null (personal workspace), uses `userId` as the tenant ID and auto-provisions a "Personal Workspace" `Organization` record via upsert.
+ 1. Extracts `userId` and `orgId` from the Clerk `auth()` call.
+ 2. If `orgId` exists (user is in an active organization), uses that as the tenant ID after verifying the organization exists locally (auto-syncing from Clerk if not).
+ 3. If `orgId` is null (personal workspace), uses `userId` as the tenant ID and auto-provisions a "Personal Workspace" `Organization` record via upsert.
 - **Outputs:** A verified, server-derived `organizationId` string used to scope all subsequent database queries.
 
 #### 3.1.2 Product Management Module
@@ -400,17 +421,17 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes. **Allowed Roles:** Admin, Personal Workspace Owner.
 - **Inputs:** `name` (string, 1–255 chars, required), `sku` (string, 1–100 chars, required, unique per organization), `categoryId` (string, required), `description` (string, max 500 chars, optional), `quantity` (integer, ≥ 0, required), `lowStockThreshold` (integer, ≥ 0, default: 10), `costPrice` (number, ≥ 0, required), `sellingPrice` (number, ≥ 0, required), `imageUrl` (valid URL, optional).
 - **Processing:**
-  1. Input validated via `addProductSchema` (Zod).
-  2. Rate limit checked via Upstash Redis.
-  3. Organization ID derived via `getAuthorizedOrgId()`.
-  4. Free tier quota checked via `canPerformAction(orgId, "ADD_PRODUCT")` — rejects if ≥ 3 products exist.
-  5. Product created within a Prisma `$transaction`:
-     - `Product` record inserted.
-     - If `initialQuantity > 0`, a `StockTransaction` (type: "IN") is logged.
-     - If quantity ≤ lowStockThreshold, a `LowStockAlert` and `EmailNotification` are created.
-     - An `AuditLog` entry (action: "CREATE", entityType: "PRODUCT") is recorded.
-  6. Cache invalidated via `revalidateTag` and `revalidatePath`.
-  7. External webhooks dispatched if low stock detected.
+ 1. Input validated via `addProductSchema` (Zod).
+ 2. Rate limit checked via Upstash Redis.
+ 3. Organization ID derived via `getAuthorizedOrgId()`.
+ 4. Free tier quota checked via `canPerformAction(orgId, "ADD_PRODUCT")` — rejects if ≥ 3 products exist.
+ 5. Product created within a Prisma `$transaction`:
+   - `Product` record inserted.
+   - If `initialQuantity > 0`, a `StockTransaction` (type: "IN") is logged.
+   - If quantity ≤ lowStockThreshold, a `LowStockAlert` and `EmailNotification` are created.
+   - An `AuditLog` entry (action: "CREATE", entityType: "PRODUCT") is recorded.
+ 6. Cache invalidated via `revalidateTag` and `revalidatePath`.
+ 7. External webhooks dispatched if low stock detected.
 - **Outputs:** `{ success: true, product: {...} }` on success. `{ success: false, error: "..." }` on failure.
 - **Error Cases:** SKU uniqueness violation returns "A product with this SKU already exists." Free tier limit returns quota message.
 
@@ -432,12 +453,12 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes. **Allowed Roles:** Admin only (within organizations).
 - **Inputs:** `productId` (string, required), `name`, `sku`, `categoryId`, `description`, `costPrice`, `sellingPrice`, `lowStockThreshold`, `imageUrl` (all following `updateProductSchema`).
 - **Processing:**
-  1. Input validated via `updateProductSchema` (Zod) and `entityIdSchema`.
-  2. Role check: non-admins in organizations are rejected.
-  3. Rate limit and Free tier update quota checked.
-  4. Cross-tenant check: verifies product's `organizationId` matches the active org.
-  5. Within a Prisma `$transaction`: product updated, daily update count incremented, low-stock alert logic executed (create or resolve), and an `AuditLog` entry recorded.
-  6. Cache invalidated. External webhook dispatched if low stock.
+ 1. Input validated via `updateProductSchema` (Zod) and `entityIdSchema`.
+ 2. Role check: non-admins in organizations are rejected.
+ 3. Rate limit and Free tier update quota checked.
+ 4. Cross-tenant check: verifies product's `organizationId` matches the active org.
+ 5. Within a Prisma `$transaction`: product updated, daily update count incremented, low-stock alert logic executed (create or resolve), and an `AuditLog` entry recorded.
+ 6. Cache invalidated. External webhook dispatched if low stock.
 - **Outputs:** `{ success: true, product: {...} }` or `{ success: false, error: "..." }`.
 
 **FR-2.5: Delete Product**
@@ -445,10 +466,10 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes. **Allowed Roles:** Admin only.
 - **Inputs:** `productId` (string, required).
 - **Processing:**
-  1. Role check and rate limit enforced.
-  2. Cross-tenant verification.
-  3. Within a Prisma `$transaction`: product deleted (Prisma's `onDelete: Cascade` automatically removes related `StockTransaction`, `LowStockAlert`, `InventoryAdjustment`, and `Barcode` records), and an `AuditLog` entry (action: "DELETE") is recorded with the deleted product's name and SKU.
-  4. Cache invalidated.
+ 1. Role check and rate limit enforced.
+ 2. Cross-tenant verification.
+ 3. Within a Prisma `$transaction`: product deleted (Prisma's `onDelete: Cascade` automatically removes related `StockTransaction`, `LowStockAlert`, `InventoryAdjustment`, and `Barcode` records), and an `AuditLog` entry (action: "DELETE") is recorded with the deleted product's name and SKU.
+ 4. Cache invalidated.
 - **Outputs:** `{ success: true }`.
 
 **FR-2.6: Bulk Delete Products**
@@ -465,18 +486,18 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes.
 - **Inputs:** `productId` (string, required), `quantityChange` (positive integer, required), `type` (enum: "IN" | "OUT", required).
 - **Processing:**
-  1. Input validated via `adjustStockSchema` (Zod).
-  2. Rate limit enforced.
-  3. Cross-tenant verification.
-  4. Free tier transaction quota checked via `canPerformAction(orgId, "TRANSACTION")`.
-  5. **Approval Routing:** If the user is a non-admin member of a Clerk organization (`orgRole !== "org:admin"`), an `InventoryAdjustment` record with status "PENDING" is created instead of modifying stock. Returns `{ status: "PENDING", message: "..." }`.
-  6. **Direct Application (Admin/Personal):** Within an atomic Prisma `$transaction`:
-     - Product quantity incremented (IN) or decremented (OUT).
-     - **Negative stock guard:** If `updatedProduct.quantity < 0`, the entire transaction is rolled back with an "Insufficient stock" error.
-     - `StockTransaction` record created.
-     - Organization's `dailyTxCount` incremented.
-     - Low-stock alert logic: create `LowStockAlert` + `EmailNotification` if below threshold, or resolve existing alerts if above threshold.
-  7. Cache invalidated. External webhooks and email alerts dispatched post-transaction.
+ 1. Input validated via `adjustStockSchema` (Zod).
+ 2. Rate limit enforced.
+ 3. Cross-tenant verification.
+ 4. Free tier transaction quota checked via `canPerformAction(orgId, "TRANSACTION")`.
+ 5. **Approval Routing:** If the user is a non-admin member of a Clerk organization (`orgRole !== "org:admin"`), an `InventoryAdjustment` record with status "PENDING" is created instead of modifying stock. Returns `{ status: "PENDING", message: "..." }`.
+ 6. **Direct Application (Admin/Personal):** Within an atomic Prisma `$transaction`:
+   - Product quantity incremented (IN) or decremented (OUT).
+   - **Negative stock guard:** If `updatedProduct.quantity < 0`, the entire transaction is rolled back with an "Insufficient stock" error.
+   - `StockTransaction` record created.
+   - Organization's `dailyTxCount` incremented.
+   - Low-stock alert logic: create `LowStockAlert` + `EmailNotification` if below threshold, or resolve existing alerts if above threshold.
+ 7. Cache invalidated. External webhooks and email alerts dispatched post-transaction.
 - **Outputs:** Serialized updated product object, or `{ status: "PENDING", message: "..." }` for non-admin members.
 
 **FR-3.2: Bulk Adjust Stock**
@@ -484,10 +505,10 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes.
 - **Inputs:** `items` (array, 1–50 items, each containing: `productId`, `quantityChange`, `type`, `notes` (optional)).
 - **Processing:**
-  1. Validated via `bulkAdjustStockSchema` (Zod).
-  2. All products verified to belong to the same organization.
-  3. **Approval Routing (Non-Admin):** Individual `PENDING` adjustments created for each line item.
-  4. **Direct Application (Admin/Personal):** All updates applied within a single atomic Prisma `$transaction`. Per-product negative stock guard. Per-product low-stock alert handling. `dailyTxCount` incremented by the total number of items.
+ 1. Validated via `bulkAdjustStockSchema` (Zod).
+ 2. All products verified to belong to the same organization.
+ 3. **Approval Routing (Non-Admin):** Individual `PENDING` adjustments created for each line item.
+ 4. **Direct Application (Admin/Personal):** All updates applied within a single atomic Prisma `$transaction`. Per-product negative stock guard. Per-product low-stock alert handling. `dailyTxCount` incremented by the total number of items.
 - **Outputs:** `{ status: "OK", updatedCount: N }` or `{ status: "PENDING", message: "..." }`.
 
 **FR-3.3: Get Stock Transactions (Paginated)**
@@ -516,14 +537,14 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes. **Allowed Roles:** Admin only.
 - **Inputs:** `adjustmentId` (string, required).
 - **Processing:**
-  1. Cross-tenant verification.
-  2. Within a Prisma `$transaction`:
-     - Adjustment status updated to "APPROVED" with `approvedById` and `approvedAt`.
-     - Product quantity incremented by `quantityChange` (positive for IN, negative for OUT).
-     - `StockTransaction` logged (attributed to the original requester, with "Approved By Admin" note).
-     - Low-stock alert logic executed.
-  3. External webhook dispatched if low stock.
-  4. Cache and approvals page invalidated.
+ 1. Cross-tenant verification.
+ 2. Within a Prisma `$transaction`:
+   - Adjustment status updated to "APPROVED" with `approvedById` and `approvedAt`.
+   - Product quantity incremented by `quantityChange` (positive for IN, negative for OUT).
+   - `StockTransaction` logged (attributed to the original requester, with "Approved By Admin" note).
+   - Low-stock alert logic executed.
+ 3. External webhook dispatched if low stock.
+ 4. Cache and approvals page invalidated.
 - **Outputs:** `{ success: true }`.
 
 **FR-4.3: Reject Adjustment**
@@ -627,11 +648,11 @@ This section details the exact systemic behaviors based on user inputs.
 **FR-8.5: Webhook Dispatch**
 - **Description:** The system shall dispatch HTTP POST requests to active webhooks when trigger events occur.
 - **Processing:** When a `stock.low` event is detected, the `dispatchWebhooks()` function:
-  1. Fetches all active webhooks for the organization.
-  2. Filters webhooks whose `events` array includes `"*"` or the specific event name.
-  3. Constructs a JSON payload with event type, product details, and timestamp.
-  4. If the webhook has a `secret`, computes an HMAC-SHA256 signature and attaches it as the `x-swiftstock-signature` header.
-  5. Dispatches a fire-and-forget `fetch()` POST request.
+ 1. Fetches all active webhooks for the organization.
+ 2. Filters webhooks whose `events` array includes `"*"` or the specific event name.
+ 3. Constructs a JSON payload with event type, product details, and timestamp.
+ 4. If the webhook has a `secret`, computes an HMAC-SHA256 signature and attaches it as the `x-swiftstock-signature` header.
+ 5. Dispatches a fire-and-forget `fetch()` POST request.
 - **Outputs:** HTTP POST requests sent to registered webhook URLs.
 
 #### 3.1.9 Subscription & Billing Module
@@ -664,9 +685,9 @@ This section details the exact systemic behaviors based on user inputs.
 - **Description:** The system shall handle Razorpay subscription lifecycle events via webhooks.
 - **Endpoint:** `POST /api/webhook/razorpay`
 - **Processing:**
-  - Verifies the HMAC-SHA256 signature using `RAZORPAY_WEBHOOK_SECRET`.
-  - `subscription.authenticated` / `subscription.activated`: Upgrades the org to PRO (using `orgId` from subscription notes).
-  - `subscription.cancelled` / `subscription.halted`: Downgrades the org to FREE (matched via `razorpaySubId`).
+ - Verifies the HMAC-SHA256 signature using `RAZORPAY_WEBHOOK_SECRET`.
+ - `subscription.authenticated` / `subscription.activated`: Upgrades the org to PRO (using `orgId` from subscription notes).
+ - `subscription.cancelled` / `subscription.halted`: Downgrades the org to FREE (matched via `razorpaySubId`).
 - **Outputs:** `{ status: "ok" }`.
 
 #### 3.1.10 CSV Import/Export Module
@@ -677,11 +698,11 @@ This section details the exact systemic behaviors based on user inputs.
 - **Inputs:** `csvText` (string, raw CSV content).
 - **Expected CSV Headers:** `Product Name`, `SKU`, `Quantity`, `Low Stock Threshold`, `Cost Price`, `Selling Price`, `Category` (optional).
 - **Processing:**
-  1. Parsed via PapaParse with header mode.
-  2. Rows iterated — invalid rows (no SKU or name) and "TOTALS" rows are skipped.
-  3. Category handling: matches existing categories case-insensitively or creates new ones. Defaults to "Uncategorized" if empty.
-  4. For new products: Free tier `ADD_PRODUCT` quota checked.
-  5. Products upserted by organization-scoped SKU (`organizationId_sku` composite key).
+ 1. Parsed via PapaParse with header mode.
+ 2. Rows iterated — invalid rows (no SKU or name) and "TOTALS" rows are skipped.
+ 3. Category handling: matches existing categories case-insensitively or creates new ones. Defaults to "Uncategorized" if empty.
+ 4. For new products: Free tier `ADD_PRODUCT` quota checked.
+ 5. Products upserted by organization-scoped SKU (`organizationId_sku` composite key).
 - **Outputs:** `{ success: true, count: N }` or `{ success: false, error: "..." }`.
 
 **FR-10.2: Import Transactions CSV**
@@ -706,11 +727,11 @@ This section details the exact systemic behaviors based on user inputs.
 - **Endpoint:** `GET /api/cron/digest`
 - **Schedule:** Configurable via Vercel Cron (recommended: daily).
 - **Processing:**
-  1. Authenticates via `CRON_SECRET` bearer token.
-  2. Executes a raw SQL query: `SELECT * FROM Product WHERE quantity < lowStockThreshold`.
-  3. Groups results by `organizationId`.
-  4. For each organization, generates an HTML email table listing product names, SKUs, current quantities, and thresholds.
-  5. Dispatches via Resend (if API key configured) or logs mock dispatch.
+ 1. Authenticates via `CRON_SECRET` bearer token.
+ 2. Executes a raw SQL query: `SELECT * FROM Product WHERE quantity < lowStockThreshold`.
+ 3. Groups results by `organizationId`.
+ 4. For each organization, generates an HTML email table listing product names, SKUs, current quantities, and thresholds.
+ 5. Dispatches via Resend (if API key configured) or logs mock dispatch.
 - **Outputs:** `{ success: true, notifiedOrgs: N }`.
 
 #### 3.1.12 Analytics Module
@@ -763,21 +784,21 @@ This section details the exact systemic behaviors based on user inputs.
 - **Constraints:** Same as FR-14.1.
 - **Outputs:** `{ uploadedBy: "userId", url: "https://..." }`.
 
-#### 3.1.15 AI Predictive Engine Module (v2.0)
+#### 3.1.15 AI Predictive Engine Module
 
 **FR-15.1: Generate Demand Forecast**
 - **Description:** The system shall analyze historical transaction data to predict future demand and dynamically adjust product restock thresholds.
 - **Auth Required:** Bearer Token (CRON_SECRET) for automated execution. Clerk Auth for manual trigger.
 - **Processing:** A daily cron job (`GET /api/cron/ai-forecast`) executes the following pipeline for each organization:
-  1. Queries `StockTransaction` records for the past 30 days, grouped by product.
-  2. Calculates sales velocity metrics: total units sold, average daily consumption, peak consumption days, and trend direction (accelerating/decelerating/stable).
-  3. Formats this data into a structured JSON payload.
-  4. Sends the payload to the LLM API (OpenAI GPT-4o or Groq Llama) via the `src/lib/ai/llm-client.ts` SDK client with a system prompt from `src/lib/ai/prompts.ts`.
-  5. The LLM is invoked in **strict JSON mode** (`response_format: { type: "json_object" }`) and returns a JSON object containing: `suggestedThreshold` (integer), `reasoning` (string, natural language explanation), and `confidence` (string: "HIGH" / "MEDIUM" / "LOW").
-  6. The response is validated (threshold must be a positive integer).
-  7. The `Product.dynamicThreshold` field is updated with the new value via Prisma.
-  8. An `AIPredictionLog` record is created capturing: `productId`, `previousLimit`, `newLimit`, and `reasoning`.
-  9. Cache invalidated via `revalidateTag("inventory-{orgId}")`.
+ 1. Queries `StockTransaction` records for the past 30 days, grouped by product.
+ 2. Calculates sales velocity metrics: total units sold, average daily consumption, peak consumption days, and trend direction (accelerating/decelerating/stable).
+ 3. Formats this data into a structured JSON payload.
+ 4. Sends the payload to the LLM API (OpenAI GPT-4o or Groq Llama) via the `src/lib/ai/llm-client.ts` SDK client with a system prompt from `src/lib/ai/prompts.ts`.
+ 5. The LLM is invoked in **strict JSON mode** (`response_format: { type: "json_object" }`) and returns a JSON object containing: `suggestedThreshold` (integer), `reasoning` (string, natural language explanation), and `confidence` (string: "HIGH" / "MEDIUM" / "LOW").
+ 6. The response is validated (threshold must be a positive integer).
+ 7. The `Product.dynamicThreshold` field is updated with the new value via Prisma.
+ 8. An `AIPredictionLog` record is created capturing: `productId`, `previousLimit`, `newLimit`, and `reasoning`.
+ 9. Cache invalidated via `revalidateTag("inventory-{orgId}")`.
 - **Outputs:** Updated `dynamicThreshold` on the Product table and a new `AIPredictionLog` entry per product analyzed.
 - **Error Handling:** If the LLM API is unreachable or returns malformed JSON, the existing `dynamicThreshold` is preserved unchanged. The error is logged, and processing continues to the next product.
 
@@ -788,17 +809,17 @@ This section details the exact systemic behaviors based on user inputs.
 - **Processing:** Executes the same pipeline as FR-15.1 but for a single product only. Cross-tenant verification enforced. Returns the AI's reasoning and new threshold directly to the UI.
 - **Outputs:** `{ success: true, previousThreshold: N, newThreshold: N, reasoning: "..." }` or `{ success: false, error: "..." }`.
 
-#### 3.1.16 Autonomous Procurement Module (v2.0)
+#### 3.1.16 Autonomous Procurement Module
 
 **FR-16.1: Autonomous Purchase Order Draft**
 - **Description:** When stock falls below the AI's `dynamicThreshold`, the system shall autonomously draft a Purchase Order.
 - **Auth Required:** System-initiated (within `adjustStock` transaction) or Admin-initiated.
 - **Processing:** Within the `adjustStock` server action transaction, after stock quantity is updated:
-  1. If `updatedProduct.quantity <= updatedProduct.dynamicThreshold` **and** the product has a linked `supplierId`:
-     a. The system calculates a suggested order quantity: `dynamicThreshold * 2 - currentQuantity` (ensuring sufficient buffer).
-     b. The LLM API is called asynchronously (fire-and-forget, non-blocking) to generate a polite, context-aware email body requesting the specific quantity from the supplier. The prompt includes product name, SKU, current stock, order quantity, and supplier name.
-     c. A `PurchaseOrder` record is created with: `status: "DRAFT"`, `generatedBy: "AI"`, `emailBodyDraft` containing the LLM-generated email text, linked to the product, supplier, and organization.
-  2. Admin is notified via the dashboard procurement panel that a new draft PO awaits approval.
+ 1. If `updatedProduct.quantity <= updatedProduct.dynamicThreshold` **and** the product has a linked `supplierId`:
+   a. The system calculates a suggested order quantity: `dynamicThreshold * 2 - currentQuantity` (ensuring sufficient buffer).
+   b. The LLM API is called asynchronously (fire-and-forget, non-blocking) to generate a polite, context-aware email body requesting the specific quantity from the supplier. The prompt includes product name, SKU, current stock, order quantity, and supplier name.
+   c. A `PurchaseOrder` record is created with: `status: "DRAFT"`, `generatedBy: "AI"`, `emailBodyDraft` containing the LLM-generated email text, linked to the product, supplier, and organization.
+ 2. Admin is notified via the dashboard procurement panel that a new draft PO awaits approval.
 - **Outputs:** `PurchaseOrder` record created with status `DRAFT`. Dashboard notification for admin.
 
 **FR-16.2: Manual Purchase Order Creation**
@@ -813,11 +834,11 @@ This section details the exact systemic behaviors based on user inputs.
 - **Auth Required:** Yes. **Allowed Roles:** Admin only.
 - **Inputs:** `purchaseOrderId` (string, required).
 - **Processing:**
-  1. Cross-tenant verification.
-  2. Validates PO status is `DRAFT`.
-  3. Updates status from `DRAFT` to `SENT`.
-  4. Dispatches the `emailBodyDraft` content via the **Resend API** to the supplier's email address.
-  5. An `AuditLog` entry is recorded (action: "CREATE", entityType: "PURCHASE_ORDER").
+ 1. Cross-tenant verification.
+ 2. Validates PO status is `DRAFT`.
+ 3. Updates status from `DRAFT` to `SENT`.
+ 4. Dispatches the `emailBodyDraft` content via the **Resend API** to the supplier's email address.
+ 5. An `AuditLog` entry is recorded (action: "CREATE", entityType: "PURCHASE_ORDER").
 - **Outputs:** `{ success: true, message: "Purchase order sent to supplier." }`.
 
 **FR-16.4: Update Purchase Order Status**
@@ -834,7 +855,7 @@ This section details the exact systemic behaviors based on user inputs.
 - **Processing:** Cursor-based pagination. Includes product details, supplier details. Ordered by `createdAt` descending.
 - **Outputs:** `{ purchaseOrders: [...], nextCursor: string | undefined }`.
 
-#### 3.1.17 Supplier Management Module (v2.0)
+#### 3.1.17 Supplier Management Module
 
 **FR-17.1: Create Supplier**
 - **Description:** Admins shall be able to create supplier profiles for automated procurement.
@@ -913,11 +934,11 @@ The user interface is constructed as a **hybrid Server/Client rendered** applica
 - **Webhooks (`/settings/webhooks`):** Webhook CRUD with URL, secret, active toggle, and delete.
 - **Billing (`/settings/billing`):** Current plan display, PRO upgrade button (triggers Razorpay checkout), cancel subscription.
 
-**Supplier Management (`/dashboard/suppliers`) — v2.0:** Admin-only CRUD interface for supplier profiles. Table listing all suppliers with name, email, phone, and linked product count. Add/Edit/Delete actions. Search and filter capabilities.
+**Supplier Management (`/dashboard/suppliers`):** Admin-only CRUD interface for supplier profiles. Table listing all suppliers with name, email, phone, and linked product count. Add/Edit/Delete actions. Search and filter capabilities.
 
-**Procurement (`/dashboard/procurement`) — v2.0:** Dashboard for AI-generated and manual purchase orders. Table showing: PO ID, product name, supplier name, quantity, status badge (DRAFT/SENT/FULFILLED/CANCELLED), generated-by indicator (AI/MANUAL), and created date. Admin actions: "Approve & Send" (for DRAFT POs), "Mark Fulfilled", "Cancel". Expandable row showing the LLM-generated email draft preview. Filter by status and generated-by type.
+**Procurement (`/dashboard/procurement`):** Dashboard for AI-generated and manual purchase orders. Table showing: PO ID, product name, supplier name, quantity, status badge (DRAFT/SENT/FULFILLED/CANCELLED), generated-by indicator (AI/MANUAL), and created date. Admin actions: "Approve & Send" (for DRAFT POs), "Mark Fulfilled", "Cancel". Expandable row showing the LLM-generated email draft preview. Filter by status and generated-by type.
 
-**AI Insights Panel (Dashboard Widget) — v2.0:** Dashboard widget displaying recent AI prediction activity — products with recently updated dynamic thresholds, the AI's reasoning, and a "Trigger Manual Forecast" button for on-demand analysis.
+**AI Insights Panel (Dashboard Widget):** Dashboard widget displaying recent AI prediction activity — products with recently updated dynamic thresholds, the AI's reasoning, and a "Trigger Manual Forecast" button for on-demand analysis.
 
 **Modal Overlays:** All product CRUD operations (Add, Edit, Delete), stock adjustments (single, bulk), and barcode management occur within modal pop-ups over the current view to prevent navigation.
 
@@ -949,7 +970,7 @@ The backend logic is split between **Server Actions** (for client-invoked mutati
 - `POST /api/subscriptions/cancel` — Cancel active subscription.
 - `GET /api/cron/reset-usage` — Daily usage counter reset.
 - `GET /api/cron/digest` — Daily low-stock email digest.
-- `GET /api/cron/ai-forecast` — Daily AI demand forecasting cron (v2.0).
+- `GET /api/cron/ai-forecast` — Daily AI demand forecasting cron.
 - `POST /api/uploadthing` — UploadThing file upload handler.
 
 #### 3.2.3 Hardware Interfaces
@@ -966,7 +987,7 @@ No specialized hardware is required. The system shall operate on standard cloud 
 - **Upstash Redis (HTTPS):** Server-to-Upstash communication for rate limiting operations.
 - **UploadThing API (HTTPS):** Client/server-to-UploadThing communication for file uploads.
 - **Razorpay API (HTTPS):** Server-to-Razorpay communication for subscription management.
-- **OpenAI / Groq API (HTTPS) — v2.0:** Server-to-LLM communication for demand forecasting chat completions and purchase order email body generation. Uses JSON mode for structured outputs.
+- **OpenAI / Groq API (HTTPS):** Server-to-LLM communication for demand forecasting chat completions and purchase order email body generation. Uses JSON mode for structured outputs.
 
 ### 3.3 Performance Requirements
 
@@ -979,14 +1000,14 @@ No specialized hardware is required. The system shall operate on standard cloud 
 - **Pagination:** All list views use cursor-based pagination (default page sizes: 20–25 items) to prevent unbounded query result sizes. Total count queries are avoided in favor of the `take + 1` strategy for determining `hasNextPage`.
 
 - **Cache Strategy:** Dashboard and inventory data are cached via `unstable_cache` with:
-  - Tag-based invalidation (`inventory-{orgId}`, `categories-{orgId}`) for immediate consistency after mutations.
-  - 1-hour `revalidate` interval as a fallback safety net.
+ - Tag-based invalidation (`inventory-{orgId}`, `categories-{orgId}`) for immediate consistency after mutations.
+ - 1-hour `revalidate` interval as a fallback safety net.
 
 - **Rate Limiting:** Upstash Redis-backed sliding window: **100 requests per 10 seconds per user**. Latency for rate limit checks should be under **10ms** (Upstash global edge).
 
 - **Concurrent Users:** The serverless architecture (Vercel) must handle elastic scaling with no degradation. Individual PostgreSQL connection pooling (via `@prisma/adapter-pg`) must support concurrent server action invocations without connection exhaustion.
 
-- **AI API Latency (v2.0):** LLM API calls (OpenAI/Groq) must be executed **asynchronously (non-blocking)** during user operations or relegated to background cron jobs. AI calls must **never** block the critical path of server actions to maintain the < 500ms response time guarantee. Typical LLM response times of 1–5 seconds are acceptable within cron job contexts.
+- **AI API Latency:** LLM API calls (OpenAI/Groq) must be executed **asynchronously (non-blocking)** during user operations or relegated to background cron jobs. AI calls must **never** block the critical path of server actions to maintain the < 500ms response time guarantee. Typical LLM response times of 1–5 seconds are acceptable within cron job contexts.
 
 ### 3.4 Design Constraints
 
@@ -1010,9 +1031,9 @@ No specialized hardware is required. The system shall operate on standard cloud 
 
 - **Font:** Must use the **Geist** font family (Sans and Mono variants) loaded via `next/font/google`.
 
-- **AI Structured Outputs (v2.0):** The LLM API must be invoked using strict JSON mode (e.g., OpenAI `response_format: { type: "json_object" }`) to ensure safe parsing by the backend. Free-form text responses are not accepted for threshold calculations or structured data extraction.
+- **AI Structured Outputs:** The LLM API must be invoked using strict JSON mode (e.g., OpenAI `response_format: { type: "json_object" }`) to ensure safe parsing by the backend. Free-form text responses are not accepted for threshold calculations or structured data extraction.
 
-- **AI Module Architecture (v2.0):** All AI/LLM logic must be isolated in `src/lib/ai/` with a dedicated SDK client (`llm-client.ts`) and prompt templates (`prompts.ts`). AI cron endpoints must follow the same `CRON_SECRET` bearer token authentication pattern as existing cron routes.
+- **AI Module Architecture:** All AI/LLM logic must be isolated in `src/lib/ai/` with a dedicated SDK client (`llm-client.ts`) and prompt templates (`prompts.ts`). AI cron endpoints must follow the same `CRON_SECRET` bearer token authentication pattern as existing cron routes.
 
 ### 3.5 Attributes / Non-Functional Requirements
 
@@ -1021,9 +1042,9 @@ No specialized hardware is required. The system shall operate on standard cloud 
 - **Authentication Delegation:** All authentication is delegated to Clerk, a battle-tested auth platform. No passwords are stored in the application database. Session tokens are managed via Clerk's HttpOnly secure cookies.
 
 - **Webhook Signature Verification:**
-  - Clerk webhooks: Verified using **Svix** HMAC signatures with `WEBHOOK_SIGNUP_SECRET`.
-  - Razorpay webhooks: Verified using **HMAC-SHA256** with `RAZORPAY_WEBHOOK_SECRET`.
-  - Outbound developer webhooks: Signed using **HMAC-SHA256** with the per-webhook `secret`, attached as the `x-swiftstock-signature` header.
+ - Clerk webhooks: Verified using **Svix** HMAC signatures with `WEBHOOK_SIGNUP_SECRET`.
+ - Razorpay webhooks: Verified using **HMAC-SHA256** with `RAZORPAY_WEBHOOK_SECRET`.
+ - Outbound developer webhooks: Signed using **HMAC-SHA256** with the per-webhook `secret`, attached as the `x-swiftstock-signature` header.
 
 - **Multi-Tenant Data Isolation:** The `getAuthorizedOrgId()` function derives the tenant ID exclusively from the server-side Clerk session, never from client parameters. Every database query includes an `organizationId` filter. Cross-tenant product/adjustment operations are explicitly checked and rejected with "Unauthorized: Product does not belong to your organization."
 
@@ -1039,20 +1060,20 @@ No specialized hardware is required. The system shall operate on standard cloud 
 
 - **Razorpay Payment Verification:** Payment signatures are verified server-side using HMAC-SHA256: `HMAC(payment_id|subscription_id, RAZORPAY_KEY_SECRET)` before any tier upgrade.
 
-- **AI Output Validation (v2.0):** All LLM responses are parsed using strict JSON mode and validated before applying to the database. The `dynamicThreshold` output is validated as a positive integer before updating the Product record. Malformed AI responses are logged and discarded without modifying existing thresholds.
+- **AI Output Validation:** All LLM responses are parsed using strict JSON mode and validated before applying to the database. The `dynamicThreshold` output is validated as a positive integer before updating the Product record. Malformed AI responses are logged and discarded without modifying existing thresholds.
 
 #### 3.5.2 Maintainability Attributes
 
 - **Modular Architecture:** The codebase follows a clear separation of concerns:
-  - `src/app/` — Routes (pages and API routes) following Next.js App Router conventions.
-  - `src/app/lib/actions/` — Server Actions organized by domain (inventory, settings, audit, webhooks, barcodes, import, **suppliers, procurement**).
-  - `src/app/lib/store/` — Zustand state stores.
-  - `src/app/lib/permissions.ts` — Free tier permission gate logic.
-  - `src/components/` — Reusable UI components organized by feature area (dashboard, settings, landing, UI primitives, **procurement, suppliers**).
-  - `src/lib/` — Shared utilities (Prisma client, auth helpers, rate limiter, validations, UploadThing).
-  - `src/lib/ai/` — **v2.0:** Isolated AI module containing LLM client initialization (`llm-client.ts`) and prompt templates (`prompts.ts`).
-  - `src/types/` — TypeScript type definitions.
-  - `prisma/schema.prisma` — Database schema as single source of truth.
+ - `src/app/` — Routes (pages and API routes) following Next.js App Router conventions.
+ - `src/app/lib/actions/` — Server Actions organized by domain (inventory, settings, audit, webhooks, barcodes, import, **suppliers, procurement**).
+ - `src/app/lib/store/` — Zustand state stores.
+ - `src/app/lib/permissions.ts` — Free tier permission gate logic.
+ - `src/components/` — Reusable UI components organized by feature area (dashboard, settings, landing, UI primitives, **procurement, suppliers**).
+ - `src/lib/` — Shared utilities (Prisma client, auth helpers, rate limiter, validations, UploadThing).
+ - `src/lib/ai/` — Isolated AI module containing LLM client initialization (`llm-client.ts`) and prompt templates (`prompts.ts`).
+ - `src/types/` — TypeScript type definitions.
+ - `prisma/schema.prisma` — Database schema as single source of truth.
 
 - **Type Safety:** End-to-end type safety enforced by TypeScript, Prisma's auto-generated client types, and Zod validation schemas.
 
@@ -1072,7 +1093,7 @@ No specialized hardware is required. The system shall operate on standard cloud 
 
 - **Transactional Integrity:** All multi-step mutations use Prisma's `$transaction` to ensure atomicity. If any step fails (e.g., negative stock check), the entire transaction is rolled back.
 
-- **AI Resilience (v2.0):** If the LLM API (OpenAI/Groq) is unreachable or returns an error during the AI forecast cron job, the system logs the failure and preserves existing `dynamicThreshold` values unchanged. AI failures are never propagated to end-user facing operations. The AI cron job processes each product independently, so a failure on one product does not prevent forecasting for others.
+- **AI Resilience:** If the LLM API (OpenAI/Groq) is unreachable or returns an error during the AI forecast cron job, the system logs the failure and preserves existing `dynamicThreshold` values unchanged. AI failures are never propagated to end-user facing operations. The AI cron job processes each product independently, so a failure on one product does not prevent forecasting for others.
 
 #### 3.5.4 Scalability Attributes
 
@@ -1090,14 +1111,14 @@ No specialized hardware is required. The system shall operate on standard cloud 
 
 - **Currency:** Organization currency is configurable (default: "INR", 3-character ISO 4217 code). Monetary values (cost price, selling price) are stored as `Decimal` in PostgreSQL for precision.
 
-- **Environment Configuration:** All environment-specific settings are externalized to `.env` files: `DATABASE_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `WEBHOOK_SIGNUP_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET`, `RESEND_API_KEY`, `UPLOADTHING_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, **v2.0:** `OPENAI_API_KEY` (or `GROQ_API_KEY`).
+- **Environment Configuration:** All environment-specific settings are externalized to `.env` files: `DATABASE_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `WEBHOOK_SIGNUP_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET`, `RESEND_API_KEY`, `UPLOADTHING_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, `OPENAI_API_KEY` (or `GROQ_API_KEY`).
 
 - **Module System:** Both frontend and backend use ES Modules (`"type": "module"` in package.json) with `import`/`export` syntax throughout.
 
 - **Development Tooling:**
-  - `next dev` with Fast Refresh for instant UI updates during development.
-  - `prisma generate` runs automatically via `postinstall` script.
-  - TanStack Query DevTools available in development for query state inspection.
+ - `next dev` with Fast Refresh for instant UI updates during development.
+ - `prisma generate` runs automatically via `postinstall` script.
+ - TanStack Query DevTools available in development for query state inspection.
 
 ---
 
@@ -1143,16 +1164,16 @@ No specialized hardware is required. The system shall operate on standard cloud 
 | Barcodes | `deleteBarcode` | Yes | Admin only | Delete a barcode |
 | Import | `importInventoryCSV` | Yes | Any | Bulk import products from CSV |
 | Import | `importTransactionsCSV` | Yes | Any | Import transaction history from CSV |
-| **Suppliers (v2.0)** | `getSuppliers` | Yes | Any | List organization suppliers |
-| **Suppliers (v2.0)** | `addSupplier` | Yes | Admin only | Create a new supplier profile |
-| **Suppliers (v2.0)** | `updateSupplier` | Yes | Admin only | Update supplier contact details |
-| **Suppliers (v2.0)** | `deleteSupplier` | Yes | Admin only | Delete a supplier profile |
-| **Suppliers (v2.0)** | `linkSupplierToProduct` | Yes | Admin only | Associate a supplier with a product |
-| **Procurement (v2.0)** | `getPurchaseOrders` | Yes | Any | Paginated, filterable PO list |
-| **Procurement (v2.0)** | `createPurchaseOrder` | Yes | Admin only | Manually create a purchase order |
-| **Procurement (v2.0)** | `approvePurchaseOrder` | Yes | Admin only | Approve & dispatch PO email via Resend |
-| **Procurement (v2.0)** | `updatePurchaseOrderStatus` | Yes | Admin only | Mark PO as FULFILLED or CANCELLED |
-| **AI Engine (v2.0)** | `triggerManualForecast` | Yes | Admin only | Force immediate LLM evaluation for a specific product |
+| **Suppliers** | `getSuppliers` | Yes | Any | List organization suppliers |
+| **Suppliers** | `addSupplier` | Yes | Admin only | Create a new supplier profile |
+| **Suppliers** | `updateSupplier` | Yes | Admin only | Update supplier contact details |
+| **Suppliers** | `deleteSupplier` | Yes | Admin only | Delete a supplier profile |
+| **Suppliers** | `linkSupplierToProduct` | Yes | Admin only | Associate a supplier with a product |
+| **Procurement** | `getPurchaseOrders` | Yes | Any | Paginated, filterable PO list |
+| **Procurement** | `createPurchaseOrder` | Yes | Admin only | Manually create a purchase order |
+| **Procurement** | `approvePurchaseOrder` | Yes | Admin only | Approve & dispatch PO email via Resend |
+| **Procurement** | `updatePurchaseOrderStatus` | Yes | Admin only | Mark PO as FULFILLED or CANCELLED |
+| **AI Engine** | `triggerManualForecast` | Yes | Admin only | Force immediate LLM evaluation for a specific product |
 
 #### API Routes (REST endpoints)
 
@@ -1165,7 +1186,7 @@ No specialized hardware is required. The system shall operate on standard cloud 
 | POST | `/api/subscriptions/cancel` | Yes (Clerk) | Cancel active PRO subscription |
 | GET | `/api/cron/reset-usage` | Bearer Token | Reset daily FREE tier usage counters |
 | GET | `/api/cron/digest` | Bearer Token | Send daily low-stock email digest |
-| **GET** | **`/api/cron/ai-forecast`** | **Bearer Token** | **Daily AI demand forecasting cron (v2.0)** |
+| **GET** | **`/api/cron/ai-forecast`** | **Bearer Token** | **Daily AI demand forecasting cron** |
 | POST | `/api/uploadthing` | Yes (Clerk) | UploadThing file upload handler |
 
 ---
@@ -1176,33 +1197,33 @@ No specialized hardware is required. The system shall operate on standard cloud 
 
 ```mermaid
 erDiagram
-    User ||--o{ OrganizationMember : "has memberships"
-    User ||--o{ StockTransaction : "performs"
-    User ||--o{ AuditLog : "creates"
-    User ||--o{ InventoryAdjustment : "requests"
-    User ||--o{ InventoryAdjustment : "approves"
-    User ||--o{ EmailNotification : "receives"
+  User ||--o{ OrganizationMember : "has memberships"
+  User ||--o{ StockTransaction : "performs"
+  User ||--o{ AuditLog : "creates"
+  User ||--o{ InventoryAdjustment : "requests"
+  User ||--o{ InventoryAdjustment : "approves"
+  User ||--o{ EmailNotification : "receives"
 
-    Organization ||--o{ OrganizationMember : "has members"
-    Organization ||--o{ Category : "has categories"
-    Organization ||--o{ Product : "has products"
-    Organization ||--o{ AuditLog : "has logs"
-    Organization ||--o{ WebhookConfig : "has webhooks"
-    Organization ||--o{ EmailNotification : "generates"
+  Organization ||--o{ OrganizationMember : "has members"
+  Organization ||--o{ Category : "has categories"
+  Organization ||--o{ Product : "has products"
+  Organization ||--o{ AuditLog : "has logs"
+  Organization ||--o{ WebhookConfig : "has webhooks"
+  Organization ||--o{ EmailNotification : "generates"
 
-    Category ||--o{ Product : "contains"
+  Category ||--o{ Product : "contains"
 
-    Product ||--o{ StockTransaction : "tracks"
-    Product ||--o{ LowStockAlert : "triggers"
-    Product ||--o{ InventoryAdjustment : "has adjustments"
-    Product ||--o{ Barcode : "has barcodes"
-    Product ||--o{ PurchaseOrder : "has POs"
-    Product ||--o{ AIPredictionLog : "has predictions"
-    Product }o--o| Supplier : "supplied by"
+  Product ||--o{ StockTransaction : "tracks"
+  Product ||--o{ LowStockAlert : "triggers"
+  Product ||--o{ InventoryAdjustment : "has adjustments"
+  Product ||--o{ Barcode : "has barcodes"
+  Product ||--o{ PurchaseOrder : "has POs"
+  Product ||--o{ AIPredictionLog : "has predictions"
+  Product }o--o| Supplier : "supplied by"
 
-    Supplier ||--o{ PurchaseOrder : "fulfills"
-    Organization ||--o{ Supplier : "has suppliers"
-    Organization ||--o{ PurchaseOrder : "has POs"
+  Supplier ||--o{ PurchaseOrder : "fulfills"
+  Organization ||--o{ Supplier : "has suppliers"
+  Organization ||--o{ PurchaseOrder : "has POs"
 ```
 
 #### Entity Definitions
@@ -1213,7 +1234,7 @@ erDiagram
 | **Organization** | `id` (CUID, from Clerk or userId) | `name`, `slug` (unique), `currency`, `subscriptionTier` (FREE/PRO), `dailyTxCount`, `dailyUpdateCount`, `razorpaySubId` (unique) | → OrganizationMember, Category, Product, AuditLog, WebhookConfig, EmailNotification |
 | **OrganizationMember** | `id` (CUID, from Clerk) | `userId`, `organizationId`, `role` | → User, Organization |
 | **Category** | `id` (CUID) | `organizationId`, `name`, `description` | → Organization, Product[] |
-| **Product** | `id` (CUID) | `organizationId`, `categoryId`, `name`, `sku` (unique per org), `quantity`, `costPrice` (Decimal), `sellingPrice` (Decimal), `lowStockThreshold`, `imageUrl`, **v2.0:** `supplierId` (optional FK), `dynamicThreshold` (default: 10) | → Organization, Category, StockTransaction[], LowStockAlert[], InventoryAdjustment[], Barcode[], **Supplier? (SetNull), PurchaseOrder[], AIPredictionLog[]** |
+| **Product** | `id` (CUID) | `organizationId`, `categoryId`, `name`, `sku` (unique per org), `quantity`, `costPrice` (Decimal), `sellingPrice` (Decimal), `lowStockThreshold`, `imageUrl`, `supplierId` (optional FK), `dynamicThreshold` (default: 10) | → Organization, Category, StockTransaction[], LowStockAlert[], InventoryAdjustment[], Barcode[], **Supplier? (SetNull), PurchaseOrder[], AIPredictionLog[]** |
 | **StockTransaction** | `id` (CUID) | `productId`, `userId`, `type` ("IN"/"OUT"), `quantity`, `notes` | → Product (onDelete: Cascade), User |
 | **InventoryAdjustment** | `id` (CUID) | `productId`, `requestedById`, `approvedById`, `quantityChange`, `reason`, `status` ("PENDING"/"APPROVED"/"REJECTED"), `approvedAt` | → Product (Cascade), User (2x) |
 | **AuditLog** | `id` (CUID) | `organizationId`, `userId`, `userName`, `action`, `entityType`, `entityId`, `changes` (JSON) | → Organization, User |
@@ -1221,9 +1242,9 @@ erDiagram
 | **Barcode** | `id` (CUID) | `productId`, `type` ("EAN"/"UPC"/"QR"), `code` (unique per product), `isPrimary` | → Product (Cascade) |
 | **WebhookConfig** | `id` (CUID) | `organizationId`, `url`, `secret`, `events` (string[]), `isActive` | → Organization (Cascade) |
 | **EmailNotification** | `id` (CUID) | `userId`, `organizationId`, `eventType`, `subject`, `body`, `status` | → User, Organization |
-| **Supplier (v2.0)** | `id` (CUID) | `organizationId`, `name`, `email`, `phone` (optional) | → Organization (Cascade), Product[], PurchaseOrder[] |
-| **PurchaseOrder (v2.0)** | `id` (CUID) | `organizationId`, `supplierId`, `productId`, `quantity`, `status` ("DRAFT"/"SENT"/"FULFILLED"/"CANCELLED"), `generatedBy` ("AI"/"MANUAL"), `emailBodyDraft` (Text) | → Organization (Cascade), Supplier (Cascade), Product (Cascade) |
-| **AIPredictionLog (v2.0)** | `id` (CUID) | `productId`, `previousLimit`, `newLimit`, `reasoning` (Text) | → Product (Cascade) |
+| **Supplier** | `id` (CUID) | `organizationId`, `name`, `email`, `phone` (optional) | → Organization (Cascade), Product[], PurchaseOrder[] |
+| **PurchaseOrder** | `id` (CUID) | `organizationId`, `supplierId`, `productId`, `quantity`, `status` ("DRAFT"/"SENT"/"FULFILLED"/"CANCELLED"), `generatedBy` ("AI"/"MANUAL"), `emailBodyDraft` (Text) | → Organization (Cascade), Supplier (Cascade), Product (Cascade) |
+| **AIPredictionLog** | `id` (CUID) | `productId`, `previousLimit`, `newLimit`, `reasoning` (Text) | → Product (Cascade) |
 
 #### Key Indexes & Constraints
 
@@ -1245,61 +1266,61 @@ erDiagram
 | Organization | `slug` | Unique |
 | Organization | `razorpaySubId` | Unique |
 | User | `email` | Unique |
-| **Supplier (v2.0)** | `@@index([organizationId])` | Foreign Key Index |
-| **PurchaseOrder (v2.0)** | `@@index([organizationId])` | Foreign Key Index |
-| **PurchaseOrder (v2.0)** | `@@index([supplierId])` | Foreign Key Index |
-| **PurchaseOrder (v2.0)** | `@@index([productId])` | Foreign Key Index |
-| **AIPredictionLog (v2.0)** | `@@index([productId])` | Foreign Key Index |
+| **Supplier** | `@@index([organizationId])` | Foreign Key Index |
+| **PurchaseOrder** | `@@index([organizationId])` | Foreign Key Index |
+| **PurchaseOrder** | `@@index([supplierId])` | Foreign Key Index |
+| **PurchaseOrder** | `@@index([productId])` | Foreign Key Index |
+| **AIPredictionLog** | `@@index([productId])` | Foreign Key Index |
 
-#### v2.0 Prisma Schema Additions
+#### Prisma Schema Additions
 
 The following models shall be appended to the existing `prisma/schema.prisma`:
 
 ```prisma
 model Supplier {
-  id             String          @id @default(cuid())
-  organizationId String
-  name           String
-  email          String
-  phone          String?
-  products       Product[]
-  PurchaseOrders PurchaseOrder[]
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ id       String     @id @default(cuid())
+ organizationId String
+ name      String
+ email     String
+ phone     String?
+ products    Product[]
+ PurchaseOrders PurchaseOrder[]
+ organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@index([organizationId])
+ @@index([organizationId])
 }
 
 model PurchaseOrder {
-  id             String   @id @default(cuid())
-  organizationId String
-  supplierId     String
-  productId      String
-  quantity       Int
-  status         String   // "DRAFT", "SENT", "FULFILLED", "CANCELLED"
-  generatedBy    String   // "AI", "MANUAL"
-  emailBodyDraft String?  @db.Text
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+ id       String  @id @default(cuid())
+ organizationId String
+ supplierId   String
+ productId   String
+ quantity    Int
+ status     String  // "DRAFT", "SENT", "FULFILLED", "CANCELLED"
+ generatedBy  String  // "AI", "MANUAL"
+ emailBodyDraft String? @db.Text
+ createdAt   DateTime @default(now())
+ updatedAt   DateTime @updatedAt
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  supplier       Supplier     @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+ organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ supplier    Supplier   @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+ product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@index([organizationId])
-  @@index([supplierId])
-  @@index([productId])
+ @@index([organizationId])
+ @@index([supplierId])
+ @@index([productId])
 }
 
 model AIPredictionLog {
-  id             String   @id @default(cuid())
-  productId      String
-  previousLimit  Int
-  newLimit       Int
-  reasoning      String   @db.Text
-  createdAt      DateTime @default(now())
+ id       String  @id @default(cuid())
+ productId   String
+ previousLimit Int
+ newLimit    Int
+ reasoning   String  @db.Text
+ createdAt   DateTime @default(now())
 
-  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  @@index([productId])
+ product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+ @@index([productId])
 }
 ```
 
@@ -1307,18 +1328,18 @@ The existing **Product** model shall be updated with the following new fields:
 
 ```prisma
 // Add to existing Product model:
-supplierId         String?
-dynamicThreshold   Int       @default(10)
-supplier           Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
-PurchaseOrders     PurchaseOrder[]
-AIPredictionLogs   AIPredictionLog[]
+supplierId     String?
+dynamicThreshold  Int    @default(10)
+supplier      Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+PurchaseOrders   PurchaseOrder[]
+AIPredictionLogs  AIPredictionLog[]
 ```
 
 The existing **Organization** model shall add the following relations:
 
 ```prisma
 // Add to existing Organization model:
-suppliers      Supplier[]
+suppliers   Supplier[]
 PurchaseOrders PurchaseOrder[]
 ```
 
@@ -1330,268 +1351,306 @@ PurchaseOrders PurchaseOrder[]
 
 ```mermaid
 sequenceDiagram
-    participant Admin as Admin User
-    participant UI as React Client
-    participant SA as Server Action
-    participant DB as PostgreSQL
-    participant Ext as External Services
+  participant Admin as Admin User
+  participant UI as React Client
+  participant SA as Server Action
+  participant DB as PostgreSQL
+  participant Ext as External Services
 
-    Admin->>UI: Opens "Add Product" Modal
-    Admin->>UI: Fills form (name, SKU, category, qty, prices)
-    UI->>SA: addProductAction(data)
-    SA->>SA: Zod validate (addProductSchema)
-    SA->>SA: Rate limit check (Upstash)
-    SA->>SA: getAuthorizedOrgId()
-    SA->>SA: canPerformAction("ADD_PRODUCT")
-    SA->>DB: $transaction: Create Product + StockTx + AuditLog
-    alt qty <= threshold
-        SA->>DB: Create LowStockAlert + EmailNotification
-    end
-    SA->>SA: revalidateTag("inventory-{orgId}")
-    SA-->>UI: { success: true, product: {...} }
-    UI-->>Admin: Toast: "Product created!"
+  Admin->>UI: Opens "Add Product" Modal
+  Admin->>UI: Fills form (name, SKU, category, qty, prices)
+  UI->>SA: addProductAction(data)
+  SA->>SA: Zod validate (addProductSchema)
+  SA->>SA: Rate limit check (Upstash)
+  SA->>SA: getAuthorizedOrgId()
+  SA->>SA: canPerformAction("ADD_PRODUCT")
+  SA->>DB: $transaction: Create Product + StockTx + AuditLog
+  alt qty <= threshold
+    SA->>DB: Create LowStockAlert + EmailNotification
+  end
+  SA->>SA: revalidateTag("inventory-{orgId}")
+  SA-->>UI: { success: true, product: {...} }
+  UI-->>Admin: Toast: "Product created!"
 
-    Admin->>UI: Clicks "Stock Out" on product row
-    UI->>SA: adjustStock(productId, qty, "OUT")
-    SA->>DB: $transaction: Update qty, Create StockTx
-    alt qty < 0
-        SA-->>UI: Error: "Insufficient stock"
-    end
-    SA-->>UI: Updated product
+  Admin->>UI: Clicks "Stock Out" on product row
+  UI->>SA: adjustStock(productId, qty, "OUT")
+  SA->>DB: $transaction: Update qty, Create StockTx
+  alt qty < 0
+    SA-->>UI: Error: "Insufficient stock"
+  end
+  SA-->>UI: Updated product
 ```
 
 #### UC-2: Member Requests Stock Adjustment (Approval Flow)
 
 ```mermaid
 sequenceDiagram
-    participant Member as Member User
-    participant UI as React Client
-    participant SA as Server Action
-    participant DB as PostgreSQL
-    participant Admin as Admin User
+  participant Member as Member User
+  participant UI as React Client
+  participant SA as Server Action
+  participant DB as PostgreSQL
+  participant Admin as Admin User
 
-    Member->>UI: Clicks "Stock Out" on product
-    UI->>SA: adjustStock(productId, qty, "OUT")
-    SA->>SA: Check orgRole !== "org:admin"
-    SA->>DB: Create InventoryAdjustment (status: PENDING)
-    SA-->>UI: { status: "PENDING", message: "Submitted for approval" }
-    UI-->>Member: Toast: "Awaiting admin approval"
+  Member->>UI: Clicks "Stock Out" on product
+  UI->>SA: adjustStock(productId, qty, "OUT")
+  SA->>SA: Check orgRole !== "org:admin"
+  SA->>DB: Create InventoryAdjustment (status: PENDING)
+  SA-->>UI: { status: "PENDING", message: "Submitted for approval" }
+  UI-->>Member: Toast: "Awaiting admin approval"
 
-    Admin->>UI: Views /dashboard/approvals
-    UI->>SA: getPendingAdjustments()
-    SA-->>UI: List of pending adjustments
+  Admin->>UI: Views /dashboard/approvals
+  UI->>SA: getPendingAdjustments()
+  SA-->>UI: List of pending adjustments
 
-    Admin->>UI: Clicks "Approve"
-    UI->>SA: approveAdjustment(adjustmentId)
-    SA->>DB: $transaction: Update status, Adjust qty, Log StockTx
-    SA-->>UI: { success: true }
-    UI-->>Admin: Toast: "Adjustment approved"
+  Admin->>UI: Clicks "Approve"
+  UI->>SA: approveAdjustment(adjustmentId)
+  SA->>DB: $transaction: Update status, Adjust qty, Log StockTx
+  SA-->>UI: { success: true }
+  UI-->>Admin: Toast: "Adjustment approved"
 ```
 
 #### UC-3: PRO Subscription Upgrade Flow
 
 ```mermaid
 sequenceDiagram
-    participant User as Admin User
-    participant UI as React Client
-    participant API as API Routes
-    participant RP as Razorpay
-    participant DB as PostgreSQL
+  participant User as Admin User
+  participant UI as React Client
+  participant API as API Routes
+  participant RP as Razorpay
+  participant DB as PostgreSQL
 
-    User->>UI: Clicks "Upgrade to PRO"
-    UI->>API: POST /api/subscriptions/create
-    API->>RP: Create Subscription (plan_id, notes: {orgId})
-    RP-->>API: { subscriptionId, ... }
-    API-->>UI: { subscriptionId, key }
-    UI->>RP: Open Razorpay Checkout Modal
-    User->>RP: Completes payment
-    RP-->>UI: { payment_id, subscription_id, signature }
-    UI->>API: POST /api/subscriptions/verify
-    API->>API: HMAC verify signature
-    API->>DB: Update org: tier=PRO, isSubscribed=true
-    API-->>UI: { success: true, tier: "PRO" }
-    UI-->>User: Toast: "Welcome to PRO!"
+  User->>UI: Clicks "Upgrade to PRO"
+  UI->>API: POST /api/subscriptions/create
+  API->>RP: Create Subscription (plan_id, notes: {orgId})
+  RP-->>API: { subscriptionId, ... }
+  API-->>UI: { subscriptionId, key }
+  UI->>RP: Open Razorpay Checkout Modal
+  User->>RP: Completes payment
+  RP-->>UI: { payment_id, subscription_id, signature }
+  UI->>API: POST /api/subscriptions/verify
+  API->>API: HMAC verify signature
+  API->>DB: Update org: tier=PRO, isSubscribed=true
+  API-->>UI: { success: true, tier: "PRO" }
+  UI-->>User: Toast: "Welcome to PRO!"
 
-    Note over RP,API: Asynchronous webhook backup
-    RP->>API: POST /api/webhook/razorpay (subscription.activated)
-    API->>API: HMAC verify webhook signature
-    API->>DB: Confirm org PRO status
+  Note over RP,API: Asynchronous webhook backup
+  RP->>API: POST /api/webhook/razorpay (subscription.activated)
+  API->>API: HMAC verify webhook signature
+  API->>DB: Confirm org PRO status
 ```
 
 #### UC-4: Low-Stock Alert and Webhook Dispatch
 
 ```mermaid
 sequenceDiagram
-    participant User as User
-    participant SA as Server Action
-    participant DB as PostgreSQL
-    participant Email as Resend API
-    participant WH as External Webhooks
+  participant User as User
+  participant SA as Server Action
+  participant DB as PostgreSQL
+  participant Email as Resend API
+  participant WH as External Webhooks
 
-    User->>SA: adjustStock(productId, qty, "OUT")
-    SA->>DB: $transaction: Decrement product qty
-    alt qty <= lowStockThreshold
-        SA->>DB: Create LowStockAlert (notified: true)
-        SA->>DB: Create EmailNotification (PENDING_DELIVERY)
-    end
-    SA->>SA: dispatchAlertsIfLowStock()
-    alt PRO tier + active alerts
-        SA->>Email: Send low-stock alert email
-    end
-    SA->>SA: dispatchWebhooks(orgId, "stock.low")
-    loop Each active webhook
-        SA->>SA: HMAC sign payload (if secret exists)
-        SA->>WH: POST {event, product, timestamp}
-    end
+  User->>SA: adjustStock(productId, qty, "OUT")
+  SA->>DB: $transaction: Decrement product qty
+  alt qty <= lowStockThreshold
+    SA->>DB: Create LowStockAlert (notified: true)
+    SA->>DB: Create EmailNotification (PENDING_DELIVERY)
+  end
+  SA->>SA: dispatchAlertsIfLowStock()
+  alt PRO tier + active alerts
+    SA->>Email: Send low-stock alert email
+  end
+  SA->>SA: dispatchWebhooks(orgId, "stock.low")
+  loop Each active webhook
+    SA->>SA: HMAC sign payload (if secret exists)
+    SA->>WH: POST {event, product, timestamp}
+  end
 ```
 
+
+#### UC-5: Autonomous Procurement & AI Forecasting
+
+```mermaid
+sequenceDiagram
+  participant Cron as Daily Cron Job
+  participant API as /api/cron/ai-forecast
+  participant LLM as Groq / Llama 3
+  participant DB as PostgreSQL
+  participant SA as Server Action
+  participant Email as Resend API
+  participant Supplier as Supplier Inbox
+
+  %% Daily AI Forecasting Flow
+  Cron->>API: GET request (Midnight trigger)
+  API->>DB: Fetch 30-day StockTransactions
+  DB-->>API: Historical data
+  API->>LLM: JSON-mode Prompt (Transaction History)
+  LLM-->>API: { newThreshold, reasoning, velocity }
+  API->>DB: Update Product dynamicThreshold
+  API->>DB: Log AIPredictionLog (reasoning)
+  
+  %% Triggering Autonomous Procurement Flow
+  Note over SA,DB: During an adjustStock(OUT) operation...
+  SA->>DB: Check: currentQuantity <= dynamicThreshold?
+  SA->>DB: Check: hasLinkedSupplier?
+  alt Both Conditions Met
+    SA->>LLM: Generate PO Email Draft Prompt
+    LLM-->>SA: { subject, emailBody }
+    SA->>DB: Create PurchaseOrder (status: DRAFT, generatedBy: AI)
+  end
+  
+  %% Manual Admin Approval
+  Note over SA,Email: Admin views Procurement Dashboard
+  SA->>Email: Admin clicks "Send PO"
+  Email->>Supplier: Dispatch AI-generated PO email
+  SA->>DB: Update PurchaseOrder (status: SENT)
+```
 ---
 
 ### Appendix D: Project Directory Structure
 
 ```
 swiftstock/
-├── .env                          # Environment variables (secrets, DB URL, API keys)
-├── .gitignore                    # Git ignore rules
-├── package.json                  # Dependencies & scripts
-├── next.config.ts                # Next.js configuration
-├── tsconfig.json                 # TypeScript configuration
-├── postcss.config.mjs            # PostCSS configuration (Tailwind CSS)
-├── components.json               # shadcn/ui component configuration
-├── eslint.config.mjs             # ESLint configuration
-├── prisma.config.ts              # Prisma configuration (dotenv loading)
+├── .env             # Environment variables (secrets, DB URL, API keys)
+├── .gitignore          # Git ignore rules
+├── package.json         # Dependencies & scripts
+├── next.config.ts        # Next.js configuration
+├── tsconfig.json         # TypeScript configuration
+├── postcss.config.mjs      # PostCSS configuration (Tailwind CSS)
+├── components.json        # shadcn/ui component configuration
+├── eslint.config.mjs       # ESLint configuration
+├── prisma.config.ts       # Prisma configuration (dotenv loading)
 │
 ├── prisma/
-│   └── schema.prisma             # Database schema (15 models incl. Supplier, PurchaseOrder, AIPredictionLog)
+│  └── schema.prisma       # Database schema (15 models incl. Supplier, PurchaseOrder, AIPredictionLog)
 │
 ├── public/
-│   └── favicon.ico               # Application favicon
+│  └── favicon.ico        # Application favicon
 │
 └── src/
-    ├── middleware.ts              # Clerk auth middleware (protects /dashboard/*)
-    │
-    ├── types/
-    │   └── inventory.ts           # Product TypeScript interface
+  ├── middleware.ts       # Clerk auth middleware (protects /dashboard/*)
+  │
+  ├── types/
+  │  └── inventory.ts      # Product TypeScript interface
+  │
+  ├── lib/
+  │  ├── prisma.ts       # Prisma client singleton (PrismaPg adapter)
+  │  ├── auth-helpers.ts    # getAuthorizedOrgId(), getAuthorizedAuth()
+  │  ├── ratelimit.ts      # Upstash rate limiter (100 req/10s sliding window)
+  │  ├── uploadthing.ts     # UploadButton & UploadDropzone components
+  │  ├── validations.ts     # Zod schemas (15+ validation schemas)
+  │  ├── utils.ts        # cn() utility (clsx + tailwind-merge)
+  │  ├── utils/         # Additional utility modules
+  │  │
+  │  └── ai/          # AI/LLM Module
+  │    ├── llm-client.ts   # Initialization of OpenAI/Groq SDK client
+  │    └── prompts.ts     # System instructions & prompt templates for JSON generation
+  │
+  ├── components/
+  │  ├── header-auth.tsx    # Global auth header (Clerk UserButton + nav)
+  │  ├── side-menu.tsx     # Dashboard sidebar navigation
+  │  ├── theme-provider.tsx   # next-themes ThemeProvider wrapper
+  │  ├── theme-toggle.tsx    # Dark/light/system theme switcher
+  │  │
+  │  ├── ui/          # shadcn/ui primitive components
+  │  │  ├── button.tsx
+  │  │  ├── card.tsx
+  │  │  ├── input.tsx
+  │  │  └── ExportPdfButton.tsx
+  │  │
+  │  ├── landing/        # Landing page components
+  │  │  └── OnboardingTutorial.tsx
+  │  │
+  │  ├── providers/
+  │  │  └── QueryProvider.tsx  # TanStack Query provider
+  │  │
+  │  └── dashboard/       # Dashboard feature components
+  │    ├── AddProductButton.tsx
+  │    ├── AddProductModal.tsx
+  │    ├── AdjustStockModal.tsx
+  │    ├── AnalyticsChart.tsx
+  │    ├── BulkTransactionModal.tsx
+  │    ├── DashboardWidgets.tsx
+  │    ├── DeleteProductModal.tsx
+  │    ├── EditProductModal.tsx
+  │    ├── InventoryTable.tsx
+  │    ├── ManageBarcodesModal.tsx
+  │    ├── NotificationBell.tsx
+  │    ├── RecentActivityFeed.tsx
+  │    ├── TransactionsClient.tsx
+  │    │
+  │    ├── approvals/
+  │    │  └── ApprovalsClient.tsx
+  │    │
+  │    ├── audit/       # Audit log components
+  │    │
+  │    └── settings/
+  │      ├── CategoriesClient.tsx
+  │      ├── OrganizationDetailsForm.tsx
+  │      ├── SettingsSidebar.tsx
+  │      ├── billing/    # Subscription billing components
+  │      └── webhooks/    # Webhook management components
+  │
+  └── app/
+    ├── layout.tsx       # Root layout (Clerk, Theme, Query, Toaster)
+    ├── page.tsx        # Landing page (marketing / hero)
+    ├── globals.css      # Global styles (Tailwind CSS v4)
+    ├── favicon.ico
     │
     ├── lib/
-    │   ├── prisma.ts              # Prisma client singleton (PrismaPg adapter)
-    │   ├── auth-helpers.ts        # getAuthorizedOrgId(), getAuthorizedAuth()
-    │   ├── ratelimit.ts           # Upstash rate limiter (100 req/10s sliding window)
-    │   ├── uploadthing.ts         # UploadButton & UploadDropzone components
-    │   ├── validations.ts         # Zod schemas (15+ validation schemas)
-    │   ├── utils.ts               # cn() utility (clsx + tailwind-merge)
-    │   ├── utils/                 # Additional utility modules
-    │   │
-    │   └── ai/                    # ★ v2.0: AI/LLM Module
-    │       ├── llm-client.ts      # Initialization of OpenAI/Groq SDK client
-    │       └── prompts.ts         # System instructions & prompt templates for JSON generation
+    │  ├── resend.ts     # Resend email client instance
+    │  ├── permissions.ts   # canPerformAction() — FREE tier quota gates
+    │  │
+    │  ├── actions/      # Server Actions ("use server")
+    │  │  ├── inventory.ts  # 20+ inventory server actions (1288 lines)
+    │  │  ├── settings.ts  # Category, org profile, member management
+    │  │  ├── audit.ts    # Audit log queries
+    │  │  ├── webhooks.ts  # Webhook CRUD
+    │  │  ├── barcodes.ts  # Barcode CRUD
+    │  │  └── import.ts   # CSV import (inventory + transactions)
+    │  │
+    │  └── store/
+    │    └── useInventoryStore.ts # Zustand UI state (modals, selections)
     │
-    ├── components/
-    │   ├── header-auth.tsx        # Global auth header (Clerk UserButton + nav)
-    │   ├── side-menu.tsx          # Dashboard sidebar navigation
-    │   ├── theme-provider.tsx     # next-themes ThemeProvider wrapper
-    │   ├── theme-toggle.tsx       # Dark/light/system theme switcher
-    │   │
-    │   ├── ui/                    # shadcn/ui primitive components
-    │   │   ├── button.tsx
-    │   │   ├── card.tsx
-    │   │   ├── input.tsx
-    │   │   └── ExportPdfButton.tsx
-    │   │
-    │   ├── landing/               # Landing page components
-    │   │   └── OnboardingTutorial.tsx
-    │   │
-    │   ├── providers/
-    │   │   └── QueryProvider.tsx   # TanStack Query provider
-    │   │
-    │   └── dashboard/             # Dashboard feature components
-    │       ├── AddProductButton.tsx
-    │       ├── AddProductModal.tsx
-    │       ├── AdjustStockModal.tsx
-    │       ├── AnalyticsChart.tsx
-    │       ├── BulkTransactionModal.tsx
-    │       ├── DashboardWidgets.tsx
-    │       ├── DeleteProductModal.tsx
-    │       ├── EditProductModal.tsx
-    │       ├── InventoryTable.tsx
-    │       ├── ManageBarcodesModal.tsx
-    │       ├── NotificationBell.tsx
-    │       ├── RecentActivityFeed.tsx
-    │       ├── TransactionsClient.tsx
-    │       │
-    │       ├── approvals/
-    │       │   └── ApprovalsClient.tsx
-    │       │
-    │       ├── audit/              # Audit log components
-    │       │
-    │       └── settings/
-    │           ├── CategoriesClient.tsx
-    │           ├── OrganizationDetailsForm.tsx
-    │           ├── SettingsSidebar.tsx
-    │           ├── billing/        # Subscription billing components
-    │           └── webhooks/       # Webhook management components
+    ├── (auth)/        # Auth route group
+    │  ├── sign-in/      # Clerk sign-in page
+    │  └── sign-up/      # Clerk sign-up page
     │
-    └── app/
-        ├── layout.tsx             # Root layout (Clerk, Theme, Query, Toaster)
-        ├── page.tsx               # Landing page (marketing / hero)
-        ├── globals.css            # Global styles (Tailwind CSS v4)
-        ├── favicon.ico
-        │
-        ├── lib/
-        │   ├── resend.ts          # Resend email client instance
-        │   ├── permissions.ts     # canPerformAction() — FREE tier quota gates
-        │   │
-        │   ├── actions/           # Server Actions ("use server")
-        │   │   ├── inventory.ts   # 20+ inventory server actions (1288 lines)
-        │   │   ├── settings.ts    # Category, org profile, member management
-        │   │   ├── audit.ts       # Audit log queries
-        │   │   ├── webhooks.ts    # Webhook CRUD
-        │   │   ├── barcodes.ts    # Barcode CRUD
-        │   │   └── import.ts      # CSV import (inventory + transactions)
-        │   │
-        │   └── store/
-        │       └── useInventoryStore.ts  # Zustand UI state (modals, selections)
-        │
-        ├── (auth)/                # Auth route group
-        │   ├── sign-in/           # Clerk sign-in page
-        │   └── sign-up/           # Clerk sign-up page
-        │
-        ├── api/                   # API Routes
-        │   ├── webhook/
-        │   │   ├── sign-up/route.ts      # Clerk webhook (user/org/membership sync)
-        │   │   └── razorpay/route.ts     # Razorpay payment webhook
-        │   │
-        │   ├── subscriptions/
-        │   │   ├── create/route.ts       # Create Razorpay subscription
-        │   │   ├── verify/route.ts       # Verify payment signature
-        │   │   └── cancel/route.ts       # Cancel subscription
-        │   │
-        │   ├── cron/
-        │   │   ├── reset-usage/route.ts  # Daily FREE tier usage reset
-        │   │   └── digest/route.ts       # Daily low-stock email digest
-        │   │
-        │   └── uploadthing/
-        │       ├── core.ts               # UploadThing file router (product/logo)
-        │       └── route.ts              # UploadThing route handler
-        │
-        └── dashboard/            # Protected dashboard routes
-            ├── page.tsx           # Dashboard overview (Server Component)
-            ├── loading.tsx        # Dashboard loading state
-            ├── error.tsx          # Dashboard error boundary
-            │
-            ├── inventory/         # Inventory management page
-            ├── transactions/      # Transaction history page
-            ├── approvals/         # Approval queue page
-            ├── audit/             # Audit trail page
-            ├── suppliers/         # ★ v2.0: Supplier CRUD page
-            ├── procurement/       # ★ v2.0: Purchase Orders page (AI drafts + manual)
-            │
-            └── settings/
-                ├── layout.tsx     # Settings layout (with sidebar)
-                ├── categories/    # Category management page
-                ├── organization/  # Org profile & members page
-                ├── webhooks/      # Webhook management page
-                └── billing/       # Subscription billing page
+    ├── api/          # API Routes
+    │  ├── webhook/
+    │  │  ├── sign-up/route.ts   # Clerk webhook (user/org/membership sync)
+    │  │  └── razorpay/route.ts   # Razorpay payment webhook
+    │  │
+    │  ├── subscriptions/
+    │  │  ├── create/route.ts    # Create Razorpay subscription
+    │  │  ├── verify/route.ts    # Verify payment signature
+    │  │  └── cancel/route.ts    # Cancel subscription
+    │  │
+    │  ├── cron/
+    │  │  ├── reset-usage/route.ts # Daily FREE tier usage reset
+    │  │  └── digest/route.ts    # Daily low-stock email digest
+    │  │
+    │  └── uploadthing/
+    │    ├── core.ts        # UploadThing file router (product/logo)
+    │    └── route.ts       # UploadThing route handler
+    │
+    └── dashboard/      # Protected dashboard routes
+      ├── page.tsx      # Dashboard overview (Server Component)
+      ├── loading.tsx    # Dashboard loading state
+      ├── error.tsx     # Dashboard error boundary
+      │
+      ├── inventory/     # Inventory management page
+      ├── transactions/   # Transaction history page
+      ├── approvals/     # Approval queue page
+      ├── audit/       # Audit trail page
+      ├── suppliers/     # Supplier CRUD page
+      ├── procurement/    # Purchase Orders page (AI drafts + manual)
+      │
+      └── settings/
+        ├── layout.tsx   # Settings layout (with sidebar)
+        ├── categories/  # Category management page
+        ├── organization/ # Org profile & members page
+        ├── webhooks/   # Webhook management page
+        └── billing/    # Subscription billing page
 ```
 
 ---
@@ -1601,13 +1660,13 @@ swiftstock/
 | Term | Section(s) |
 |---|---|
 | Adjustment (Inventory) | 3.1.3, 3.1.4, Appendix A, B |
-| **AI Agent (v2.0)** | **1.3, 2.3, 3.1.15** |
-| **AI Prediction Log (v2.0)** | **1.3, 3.1.15, Appendix B** |
+| **AI Agent** | **1.3, 2.3, 3.1.15** |
+| **AI Prediction Log** | **1.3, 3.1.15, Appendix B** |
 | Analytics | 3.1.12, 3.2.1 |
 | Approval Workflow | 2.2, 3.1.3, 3.1.4, Appendix C (UC-2) |
 | Audit Log | 2.2, 3.1.7, Appendix A, B |
 | Authentication (Clerk) | 2.1, 3.1.1, 3.4, 3.5.1 |
-| **Autonomous Procurement (v2.0)** | **2.2, 3.1.16, Appendix A, C (UC-5)** |
+| **Autonomous Procurement** | **2.2, 3.1.16, Appendix A, C (UC-5)** |
 | Barcode | 2.2, 3.1.6, Appendix A, B |
 | Bulk Operations | 3.1.2 (FR-2.6), 3.1.3 (FR-3.2) |
 | Cache Strategy | 3.3, 3.5.2 |
@@ -1617,18 +1676,18 @@ swiftstock/
 | CSV Import/Export | 2.2, 3.1.10, Appendix A |
 | Cursor-Based Pagination | 1.3, 3.1.2, 3.1.3, 3.3 |
 | Dashboard | 2.2, 3.1.2, 3.2.1 |
-| **Demand Forecasting (v2.0)** | **2.2, 3.1.15, Appendix C (UC-5)** |
-| **Dynamic Threshold (v2.0)** | **1.3, 3.1.15, 3.1.16, Appendix B** |
+| **Demand Forecasting** | **2.2, 3.1.15, Appendix C (UC-5)** |
+| **Dynamic Threshold** | **1.3, 3.1.15, 3.1.16, Appendix B** |
 | Email Notifications | 2.1, 2.2, 3.1.11, Appendix C (UC-4) |
 | Free Tier Limits | 2.4, 3.1.9, Appendix B |
-| **LLM (v2.0)** | **1.3, 2.1, 3.1.15, 3.1.16, 3.3, 3.4, 3.5.1** |
+| **LLM** | **1.3, 2.1, 3.1.15, 3.1.16, 3.3, 3.4, 3.5.1** |
 | Low-Stock Alerts | 2.2, 3.1.3, 3.1.11, Appendix C (UC-4) |
 | Multi-Tenancy | 2.1, 2.3, 2.4, 3.5.1 |
 | Negative Stock Guard | 3.1.3, 3.5.1 |
 | Organization | 2.1, 3.1.1, 3.1.13, Appendix B |
 | Prisma | 1.3, 2.1, 3.4, Appendix B |
 | Product | 2.2, 3.1.2, Appendix A, B |
-| **Purchase Order (v2.0)** | **1.3, 2.2, 3.1.16, Appendix A, B, C (UC-5)** |
+| **Purchase Order** | **1.3, 2.2, 3.1.16, Appendix A, B, C (UC-5)** |
 | Rate Limiting | 1.3, 2.4, 3.3, 3.5.1, 3.5.3 |
 | Razorpay | 2.1, 3.1.9, Appendix A, C (UC-3) |
 | RBAC | 2.3, 3.1.1 (FR-1.7) |
@@ -1636,7 +1695,7 @@ swiftstock/
 | Server Actions | 2.1, 3.2.2, 3.4, Appendix A |
 | Stock Transaction | 2.2, 3.1.3, Appendix A, B |
 | Subscription Billing | 2.2, 3.1.9, Appendix A, C (UC-3) |
-| **Supplier (v2.0)** | **1.3, 2.2, 3.1.17, Appendix A, B, C (UC-5)** |
+| **Supplier** | **1.3, 2.2, 3.1.17, Appendix A, B, C (UC-5)** |
 | TanStack Query | 1.3, 2.1, 3.4 |
 | UploadThing | 2.1, 3.1.14, Appendix A |
 | Webhook (Developer) | 2.2, 3.1.8, Appendix A, C (UC-4) |
@@ -1647,4 +1706,4 @@ swiftstock/
 
 ---
 
-*End of Document — Version 2.0 (AI-Enhanced)*
+*End of Document — Version 1.0*
