@@ -385,6 +385,11 @@ export async function adjustStock(
   // DISPATCH Outside of Transaction to prevent connection pool exhaustion
   await dispatchAlertsIfLowStock(product, userId);
 
+  // v2.0: Auto-generate PO draft if stock breaches dynamicThreshold
+  triggerAutoPODraft(product).catch((err) => {
+    console.error("[AI] Auto-PO draft generation failed:", err);
+  });
+
   revalidatePath("/dashboard", "layout");
   return serializeDecimals(product) as any;
 }
@@ -1284,4 +1289,75 @@ export async function getActiveWebhooksCount() {
   return prisma.webhookConfig.count({
     where: { organizationId, isActive: true },
   });
+}
+
+/**
+ * v2.0: Auto-generate a PO draft when stock breaches dynamicThreshold.
+ * Runs async (non-blocking) — errors are caught by the caller.
+ */
+async function triggerAutoPODraft(product: any) {
+  // Only trigger if stock is at or below the AI dynamic threshold
+  if (product.quantity > product.dynamicThreshold) return;
+
+  // Only trigger if the product has a linked supplier
+  if (!product.supplierId) return;
+
+  // Check if there's already a DRAFT PO for this product
+  const existingDraft = await prisma.purchaseOrder.findFirst({
+    where: {
+      productId: product.id,
+      status: "DRAFT",
+    },
+  });
+  if (existingDraft) return; // Don't create duplicate drafts
+
+  // Fetch supplier info
+  const supplier = await prisma.supplier.findUnique({
+    where: { id: product.supplierId },
+    select: { id: true, name: true, email: true },
+  });
+  if (!supplier) return;
+
+  // Calculate suggested order quantity (buffer for ~14 days of stock)
+  const orderQuantity = Math.max(
+    product.dynamicThreshold * 2 - product.quantity,
+    product.dynamicThreshold,
+  );
+
+  // Generate email body via LLM (async, best-effort)
+  let emailBodyDraft: string | null = null;
+  try {
+    const { generatePOEmailDraft } = await import(
+      "@/app/lib/actions/procurement"
+    );
+    emailBodyDraft = await generatePOEmailDraft(
+      supplier.name,
+      product.name,
+      product.sku,
+      product.description || "",
+      product.quantity,
+      product.dynamicThreshold,
+      orderQuantity,
+    );
+  } catch (err) {
+    console.error("[AI] LLM email draft generation failed:", err);
+    emailBodyDraft = `Dear ${supplier.name},\n\nWe would like to place an order for ${orderQuantity} units of ${product.name} (SKU: ${product.sku}).\n\nOur current stock is ${product.quantity} units, which is below our restock threshold.\n\nPlease confirm availability and estimated delivery date.\n\nBest regards,\nSwiftStock Procurement System`;
+  }
+
+  // Create the PO draft
+  await prisma.purchaseOrder.create({
+    data: {
+      organizationId: product.organizationId,
+      supplierId: supplier.id,
+      productId: product.id,
+      quantity: orderQuantity,
+      status: "DRAFT",
+      generatedBy: "AI",
+      emailBodyDraft,
+    },
+  });
+
+  console.log(
+    `[AI] Auto-PO draft created for ${product.name} (qty: ${orderQuantity}) → Supplier: ${supplier.name}`,
+  );
 }

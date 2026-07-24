@@ -57,6 +57,8 @@ model Organization {
   auditLogs     AuditLog[]
   webhooks      WebhookConfig[]
   notifications EmailNotification[]
+  suppliers     Supplier[]
+  purchaseOrders PurchaseOrder[]
 }
 
 model OrganizationMember {
@@ -98,17 +100,23 @@ model Product {
   description       String?
   quantity          Int                   @default(0)
   lowStockThreshold Int                   @default(10)
+  dynamicThreshold  Int                   @default(10)
+  supplierId        String?
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
   organization      Organization          @relation(fields: [organizationId], references: [id])
   category          Category              @relation(fields: [categoryId], references: [id])
+  supplier          Supplier?             @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   transactions      StockTransaction[]
   alerts            LowStockAlert[]
   adjustments       InventoryAdjustment[]
   barcodes          Barcode[]
+  purchaseOrders    PurchaseOrder[]
+  aiPredictionLogs  AIPredictionLog[]
 
   @@index([organizationId])
   @@index([categoryId])
+  @@index([supplierId])
   @@unique([organizationId, sku])
 }
 
@@ -212,4 +220,55 @@ model EmailNotification {
   status         String
   user           User         @relation(fields: [userId], references: [id])
   organization   Organization @relation(fields: [organizationId], references: [id])
+}
+
+// --- AI & Supply Chain (v2.0) ---
+
+model Supplier {
+  id             String          @id @default(cuid())
+  organizationId String
+  name           String
+  email          String
+  phone          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  products       Product[]
+  purchaseOrders PurchaseOrder[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model PurchaseOrder {
+  id             String   @id @default(cuid())
+  organizationId String
+  supplierId     String
+  productId      String
+  quantity       Int
+  status         String   // "DRAFT", "SENT", "FULFILLED", "CANCELLED"
+  generatedBy    String   // "AI", "MANUAL"
+  emailBodyDraft String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier       Supplier     @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([supplierId])
+  @@index([productId])
+}
+
+model AIPredictionLog {
+  id             String   @id @default(cuid())
+  productId      String
+  previousLimit  Int
+  newLimit       Int
+  reasoning      String   @db.Text
+  createdAt      DateTime @default(now())
+
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
 }

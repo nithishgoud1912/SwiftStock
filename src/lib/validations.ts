@@ -143,3 +143,50 @@ export const updateOrgProfileSchema = z.object({
   logoUrl: z.string().url().optional().nullable().or(z.literal("")),
   currency: z.string().length(3, "Currency must be 3 characters long").optional(),
 });
+
+// ================================
+// Supplier Schemas (v2.0)
+// ================================
+
+/** Schema for creating a supplier */
+export const addSupplierSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Supplier name is required")
+    .max(255, "Supplier name too long"),
+  email: z.string().email("Must be a valid email address"),
+  phone: z.string().max(20, "Phone number too long").optional().or(z.literal("")),
+});
+
+/** Schema for updating a supplier */
+export const updateSupplierSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Supplier name is required")
+    .max(255, "Supplier name too long"),
+  email: z.string().email("Must be a valid email address"),
+  phone: z.string().max(20, "Phone number too long").optional().or(z.literal("")),
+});
+
+// ================================
+// Procurement Schemas (v2.0)
+// ================================
+
+/** Schema for creating a manual purchase order */
+export const createPurchaseOrderSchema = z.object({
+  productId: z.string().min(1, "Product ID is required"),
+  supplierId: z.string().min(1, "Supplier ID is required"),
+  quantity: z
+    .number()
+    .int("Quantity must be a whole number")
+    .positive("Quantity must be greater than 0"),
+  emailBody: z.string().max(5000, "Email body too long").optional(),
+});
+
+/** Schema for updating purchase order status */
+export const updatePOStatusSchema = z.object({
+  id: z.string().min(1, "Purchase Order ID is required"),
+  status: z.enum(["FULFILLED", "CANCELLED"], {
+    error: "Status must be 'FULFILLED' or 'CANCELLED'",
+  }),
+});

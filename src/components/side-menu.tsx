@@ -114,6 +114,30 @@ const SideMenu = ({ isMenuOpen, setIsMenuOpen }: SideMenuProps) => {
                 >
                   Audit Trail
                 </Link>
+                {/* v2.0: AI & Supply Chain */}
+                <div className="border-t border-border/40 mt-1 pt-1">
+                  <p className="px-4 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6c47ff] animate-pulse"></span>
+                    AI & Supply Chain
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/suppliers"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="px-4 py-3 rounded-md hover:bg-muted font-medium transition-colors"
+                >
+                  Suppliers
+                </Link>
+                <Link
+                  href="/dashboard/procurement"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="px-4 py-3 rounded-md hover:bg-muted font-medium transition-colors flex items-center gap-2"
+                >
+                  Procurement
+                  <span className="px-1.5 py-0.5 text-[10px] font-bold bg-gradient-to-r from-[#6c47ff] to-[#a855f7] text-white rounded-full leading-tight">
+                    AI
+                  </span>
+                </Link>
                 <Link
                   href="/dashboard/settings"
                   onClick={() => setIsMenuOpen(false)}
