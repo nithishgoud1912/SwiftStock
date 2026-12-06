@@ -3,9 +3,10 @@
 import { ratelimit } from "@/lib/ratelimit";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_cache, updateTag } from "next/cache";
 import { resend } from "@/app/lib/resend";
 import { getAuthorizedOrgId } from "@/lib/auth-helpers";
+import { applyApprovedAdjustment, decidePendingAdjustment } from "@/lib/inventory-adjustments";
 import {
   adjustStockSchema,
   bulkAdjustStockSchema,
@@ -1126,31 +1127,19 @@ export async function approveAdjustment(adjustmentId: string) {
 
   const activeOrgId = orgId || userId;
 
-  const product = await prisma.$transaction(async (tx: any) => {
-    const existingAdjustment = await tx.inventoryAdjustment.findUnique({
-      where: { id: adjustmentId },
-      include: { product: { select: { organizationId: true } } },
-    });
-    if (!existingAdjustment || existingAdjustment.product.organizationId !== activeOrgId) {
-      throw new Error("Unauthorized: Adjustment does not belong to your organization.");
-    }
-
-    const adjustment = await tx.inventoryAdjustment.update({
-      where: { id: adjustmentId },
-      data: {
-        status: "APPROVED",
-        approvedById: userId,
-        approvedAt: new Date(),
-      },
-    });
-
-    const updatedProduct = await tx.product.update({
-      where: { id: adjustment.productId },
-      data: {
-        quantity: { increment: adjustment.quantityChange },
-        updatedAt: new Date(),
-      },
-    });
+  const { product, newLowStockAlert } = await prisma.$transaction(async (tx) => {
+    const adjustment = await decidePendingAdjustment(
+      tx,
+      adjustmentId,
+      activeOrgId,
+      userId,
+      "APPROVED",
+    );
+    const updatedProduct = await applyApprovedAdjustment(
+      tx,
+      adjustment.productId,
+      adjustment.quantityChange,
+    );
 
     await tx.stockTransaction.create({
       data: {
@@ -1162,6 +1151,7 @@ export async function approveAdjustment(adjustmentId: string) {
       },
     });
 
+    let newLowStockAlert = false;
     // Check low stock alert after approval
     if (updatedProduct.quantity <= updatedProduct.lowStockThreshold) {
       const activeAlert = await tx.lowStockAlert.findFirst({
@@ -1171,6 +1161,7 @@ export async function approveAdjustment(adjustmentId: string) {
         await tx.lowStockAlert.create({
           data: { productId: updatedProduct.id, notified: true },
         });
+        newLowStockAlert = true;
       }
     } else {
       await tx.lowStockAlert.updateMany({
@@ -1179,30 +1170,24 @@ export async function approveAdjustment(adjustmentId: string) {
       });
     }
 
-    return updatedProduct;
+    return { product: updatedProduct, newLowStockAlert };
   });
 
-  if (product.quantity <= product.lowStockThreshold) {
-    const activeAlertCount = await prisma.lowStockAlert.count({
-      where: { productId: product.id, notified: true },
+  if (newLowStockAlert) {
+    dispatchWebhooks(product.organizationId, {
+      event: "stock.low",
+      product: {
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+        quantity: product.quantity,
+        threshold: product.lowStockThreshold,
+      },
+      timestamp: new Date().toISOString(),
     });
-
-    if (activeAlertCount > 0) {
-      // 🚨 TRIGGER DEVELOPER WEBHOOKS
-      dispatchWebhooks(product.organizationId, {
-        event: "stock.low",
-        product: {
-          id: product.id,
-          name: product.name,
-          sku: product.sku,
-          quantity: product.quantity,
-          threshold: product.lowStockThreshold,
-        },
-        timestamp: new Date().toISOString(),
-      });
-    }
   }
 
+  updateTag(`inventory-${activeOrgId}`);
   revalidatePath("/dashboard", "layout");
   revalidatePath("/dashboard/approvals");
   return { success: true };
@@ -1217,22 +1202,13 @@ export async function rejectAdjustment(adjustmentId: string) {
 
   const activeOrgId = orgId || userId;
 
-  const existingAdjustment = await prisma.inventoryAdjustment.findUnique({
-    where: { id: adjustmentId },
-    include: { product: { select: { organizationId: true } } },
-  });
-  if (!existingAdjustment || existingAdjustment.product.organizationId !== activeOrgId) {
-    throw new Error("Unauthorized: Adjustment does not belong to your organization.");
-  }
-
-  await prisma.inventoryAdjustment.update({
-    where: { id: adjustmentId },
-    data: {
-      status: "REJECTED",
-      approvedById: userId,
-      approvedAt: new Date(),
-    },
-  });
+  await decidePendingAdjustment(
+    prisma,
+    adjustmentId,
+    activeOrgId,
+    userId,
+    "REJECTED",
+  );
 
   revalidatePath("/dashboard/approvals");
   return { success: true };

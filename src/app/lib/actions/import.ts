@@ -2,7 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAuthorizedOrgId } from "@/lib/auth-helpers";
 import { canPerformAction } from "../permissions";
 import Papa from "papaparse";
@@ -25,12 +25,11 @@ export async function importInventoryCSV(csvText: string) {
     // Assuming CSV has exact headers: "Product Name", "SKU", "Quantity", "Low Stock Threshold", "Cost Price", "Selling Price"
     // Also handling category if it exists in another column (or leaving uncategorized)
 
+    let importedCount = 0;
     for (const row of rows as any[]) {
       const sku = row["SKU"]?.trim();
       const name = row["Product Name"]?.trim();
       if (!sku || !name) continue; // Skip invalid rows (or the Totals row)
-
-      if (name.toUpperCase() === "TOTALS") continue; // Skip our export totals row if they re-uploaded it
 
       const quantity = parseInt(row["Quantity"] || "0", 10);
       const lowStockThreshold = parseInt(
@@ -101,6 +100,7 @@ export async function importInventoryCSV(csvText: string) {
           },
         },
         update: {
+          categoryId: category.id,
           name,
           quantity, // Note: Direct update. In strict ledgers we might require a transaction instead.
           lowStockThreshold,
@@ -118,10 +118,12 @@ export async function importInventoryCSV(csvText: string) {
           sellingPrice,
         },
       });
+      importedCount++;
     }
 
+    updateTag(`inventory-${organizationId}`);
     revalidatePath("/dashboard/inventory");
-    return { success: true, count: rows.length };
+    return { success: true, count: importedCount };
   } catch (error: any) {
     return { success: false, error: error.message || "Failed to parse CSV" };
   }

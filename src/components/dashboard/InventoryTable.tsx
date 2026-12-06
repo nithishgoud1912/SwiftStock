@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { importInventoryCSV } from "@/app/lib/actions/import";
+import { buildInventoryCsv } from "@/lib/inventory-csv";
 import { useInventoryStore } from "@/app/lib/store/useInventoryStore";
 import AdjustStockModal from "./AdjustStockModal";
 import EditProductModal from "./EditProductModal";
@@ -200,56 +201,7 @@ export default function InventoryTable({
   const handleExportCSV = () => {
     if (!displayProducts || displayProducts.length === 0) return;
 
-    const headers = [
-      "Product Name",
-      "SKU",
-      "Category",
-      "Quantity",
-      "Low Stock Threshold",
-      "Cost Price",
-      "Selling Price",
-    ];
-    const csvRows = displayProducts.map((p: Product) => [
-      `"${p.name.replace(/"/g, '""')}"`,
-      `"${p.sku}"`,
-      `"${p.category?.name || "Uncategorized"}"`,
-      p.quantity,
-      p.lowStockThreshold,
-      p.costPrice,
-      p.sellingPrice,
-    ]);
-
-    // Calculate Totals
-    const totalQuantity = displayProducts.reduce(
-      (sum: number, p: Product) => sum + p.quantity,
-      0,
-    );
-    const totalCostPrice = displayProducts.reduce(
-      (sum: number, p: Product) => sum + Number(p.costPrice) * p.quantity,
-      0,
-    );
-    const totalSellingPrice = displayProducts.reduce(
-      (sum: number, p: Product) => sum + Number(p.sellingPrice) * p.quantity,
-      0,
-    );
-    const totalProfit = totalSellingPrice - totalCostPrice;
-
-    // Append Totals Row
-    csvRows.push([
-      '"TOTALS"', // Product Name
-      '""', // SKU
-      '""', // Category
-      totalQuantity,
-      '""', // Low Stock Threshold
-      totalCostPrice, // Total Cost
-      totalSellingPrice, // Total Selling
-      `"Profit: ${totalProfit}"`, // Adding extra info contextually
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...csvRows.map((r: (string | number)[]) => r.join(",")),
-    ].join("\n");
+    const csvContent = buildInventoryCsv(displayProducts);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
 
@@ -262,6 +214,7 @@ export default function InventoryTable({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
